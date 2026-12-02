@@ -318,61 +318,78 @@ export default {
         return json({ ok: true, parent, students });
       }
 
-      // Public: Telegram OpenID Connect (Login Widget) Start
+      // Public: Telegram OpenID Connect (Login Widget) Start with PKCE S256
       if (path === "/api/auth/telegram/login" && request.method === "GET") {
         const clientId = String(env.TELEGRAM_CLIENT_ID || "9090407478").trim();
         const callbackUrl = `${url.origin}/api/auth/telegram/callback`;
         const stateParam = crypto.randomUUID().replace(/-/g, "");
-        const authUrl = `https://oauth.telegram.org/auth?client_id=${encodeURIComponent(clientId)}&redirect_uri=${encodeURIComponent(callbackUrl)}&response_type=code&scope=${encodeURIComponent("openid profile")}&state=${encodeURIComponent(stateParam)}`;
+        const codeVerifier = crypto.randomUUID().replace(/-/g, "") + crypto.randomUUID().replace(/-/g, "");
+        const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(codeVerifier));
+        const codeChallenge = btoa(String.fromCharCode(...new Uint8Array(digest)))
+          .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+
+        await env.DB.prepare(
+          "INSERT INTO auth_tokens (token, telegram_id, telegram_name, expires_at) VALUES (?, ?, ?, datetime('now', '+15 minutes'))"
+        ).bind(`pkce_${stateParam}`, codeVerifier, "pkce").run();
+
+        const authUrl = `https://oauth.telegram.org/auth?client_id=${encodeURIComponent(clientId)}&redirect_uri=${encodeURIComponent(callbackUrl)}&response_type=code&scope=${encodeURIComponent("openid profile")}&state=${encodeURIComponent(stateParam)}&code_challenge=${encodeURIComponent(codeChallenge)}&code_challenge_method=S256`;
         return Response.redirect(authUrl, 302);
       }
 
       // Public: Telegram OpenID Connect Callback
       if (path === "/api/auth/telegram/callback" && request.method === "GET") {
         const code = url.searchParams.get("code");
+        const stateParam = url.searchParams.get("state") || "";
         const err = url.searchParams.get("error");
         if (err || !code) {
-          return Response.redirect("https://elkafi.app/#/parent?tg_error=denied", 302);
+          return Response.redirect("https://elkafi.app/parent.html?tg_error=denied", 302);
         }
         const clientId = String(env.TELEGRAM_CLIENT_ID || "9090407478").trim();
         const clientSecret = String(env.TELEGRAM_CLIENT_SECRET || "").trim();
         if (!clientSecret) {
-          return Response.redirect("https://elkafi.app/#/parent?tg_error=missing_secret", 302);
+          return Response.redirect("https://elkafi.app/parent.html?tg_error=missing_secret", 302);
+        }
+        let codeVerifier = "";
+        if (stateParam) {
+          const pkceRow = await env.DB.prepare("SELECT telegram_id FROM auth_tokens WHERE token = ? AND used = 0").bind(`pkce_${stateParam}`).first();
+          if (pkceRow) {
+            codeVerifier = pkceRow.telegram_id;
+            await env.DB.prepare("UPDATE auth_tokens SET used = 1 WHERE token = ?").bind(`pkce_${stateParam}`).run();
+          }
         }
         const callbackUrl = `${url.origin}/api/auth/telegram/callback`;
+        const paramsBasic = new URLSearchParams({
+          grant_type: "authorization_code",
+          code,
+          redirect_uri: callbackUrl,
+          client_id: clientId
+        });
+        if (codeVerifier) paramsBasic.set("code_verifier", codeVerifier);
+
         let tokenRes = await fetch("https://oauth.telegram.org/token", {
           method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: new URLSearchParams({
-            grant_type: "authorization_code",
-            code,
-            redirect_uri: callbackUrl,
-            client_id: clientId,
-            client_secret: clientSecret
-          }).toString()
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Authorization": `Basic ${btoa(`${clientId}:${clientSecret}`)}`
+          },
+          body: paramsBasic.toString()
         });
         if (!tokenRes.ok) {
+          paramsBasic.set("client_secret", clientSecret);
           tokenRes = await fetch("https://oauth.telegram.org/token", {
             method: "POST",
-            headers: {
-              "Content-Type": "application/x-www-form-urlencoded",
-              "Authorization": `Basic ${btoa(`${clientId}:${clientSecret}`)}`
-            },
-            body: new URLSearchParams({
-              grant_type: "authorization_code",
-              code,
-              redirect_uri: callbackUrl
-            }).toString()
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: paramsBasic.toString()
           });
         }
         if (!tokenRes.ok) {
-          return Response.redirect("https://elkafi.app/#/parent?tg_error=token_exchange", 302);
+          return Response.redirect("https://elkafi.app/parent.html?tg_error=token_exchange", 302);
         }
         const tokenData = await tokenRes.json();
         const idToken = tokenData.id_token || "";
         const parts = idToken.split(".");
         if (parts.length < 2) {
-          return Response.redirect("https://elkafi.app/#/parent?tg_error=invalid_token", 302);
+          return Response.redirect("https://elkafi.app/parent.html?tg_error=invalid_token", 302);
         }
         const b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
         const padded = b64 + "=".repeat((4 - (b64.length % 4)) % 4);
@@ -380,14 +397,25 @@ export default {
         const claims = JSON.parse(new TextDecoder().decode(bytes));
         const tgId = String(claims.sub || "");
         if (!tgId) {
-          return Response.redirect("https://elkafi.app/#/parent?tg_error=no_sub", 302);
+          return Response.redirect("https://elkafi.app/parent.html?tg_error=no_sub", 302);
         }
         const tgName = String(claims.name || claims.given_name || claims.preferred_username || "ولي أمر").trim();
         const oneTimeToken = crypto.randomUUID().replace(/-/g, "");
         await env.DB.prepare(
           "INSERT INTO auth_tokens (token, telegram_id, telegram_name, expires_at) VALUES (?, ?, ?, datetime('now', '+15 minutes'))"
         ).bind(oneTimeToken, tgId, tgName).run();
-        return Response.redirect(`https://elkafi.app/#/parent?tg_token=${oneTimeToken}`, 302);
+        return Response.redirect(`https://elkafi.app/parent.html?tg_token=${oneTimeToken}`, 302);
+      }
+
+      // Public: Get student profile & parent-assigned restrictions for student.html?id=...
+      const publicStudentMatch = path.match(/^\/api\/public\/student\/(\d+)$/);
+      if (publicStudentMatch && request.method === "GET") {
+        const sid = Number(publicStudentMatch[1]);
+        const st = await env.DB.prepare(
+          "SELECT id, student_name, age, assigned_app_level, assigned_grade, assigned_stream, allowed_subjects FROM students WHERE id = ?"
+        ).bind(sid).first();
+        if (!st) return json({ ok: false, error: "Student not found" }, 404);
+        return json({ ok: true, student: st });
       }
 
       // Public: Parent updates allowed subjects/track for a student
