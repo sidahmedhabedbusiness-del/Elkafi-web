@@ -513,8 +513,8 @@ export default {
 
           const stmt = env.DB.prepare(
             `INSERT INTO lessons
-            (app_level, grade, stream, subject, week_label, title, title_fr, badge_char, html_body, html_body_fr, interactive_json, youtube_url, drawing_data, is_published)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+            (app_level, grade, stream, subject, week_label, title, title_fr, badge_char, html_body, html_body_fr, interactive_json, youtube_url, drawing_data, audio_data, is_published)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
           );
 
           const batch = [];
@@ -539,6 +539,7 @@ export default {
                   : JSON.stringify(item.interactive_json || {}),
                 item.youtube_url || "",
                 item.drawing_data || "",
+                item.audio_data || "",
                 item.is_published ? 1 : 0
               )
             );
@@ -569,6 +570,7 @@ export default {
             interactive_json = "{}",
             youtube_url = "",
             drawing_data = "",
+            audio_data = "",
             is_published = 0,
           } = body;
 
@@ -581,8 +583,8 @@ export default {
 
           const info = await env.DB.prepare(
             `INSERT INTO lessons
-            (app_level, grade, stream, subject, week_label, title, title_fr, badge_char, html_body, html_body_fr, interactive_json, youtube_url, drawing_data, is_published)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+            (app_level, grade, stream, subject, week_label, title, title_fr, badge_char, html_body, html_body_fr, interactive_json, youtube_url, drawing_data, audio_data, is_published)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
           )
             .bind(
               app_level,
@@ -600,6 +602,7 @@ export default {
                 : JSON.stringify(interactive_json),
               youtube_url,
               drawing_data,
+              audio_data,
               is_published ? 1 : 0
             )
             .run();
@@ -627,6 +630,7 @@ export default {
               interactive_json = COALESCE(?, interactive_json),
               youtube_url = COALESCE(?, youtube_url),
               drawing_data = COALESCE(?, drawing_data),
+              audio_data = COALESCE(?, audio_data),
               is_published = COALESCE(?, is_published),
               updated_at = datetime('now')
             WHERE id = ?`
@@ -649,6 +653,7 @@ export default {
                 : null,
               body.youtube_url ?? null,
               body.drawing_data ?? null,
+              body.audio_data ?? null,
               typeof body.is_published === "number" ? body.is_published : null,
               id
             )
