@@ -49,19 +49,20 @@
       font-family: 'Cairo', 'Inter', system-ui, -apple-system, sans-serif;
       background-color: var(--bg-surface);
       color: var(--text-primary);
+      overflow-x: hidden;
       transition: background-color 0.2s ease, color 0.2s ease;
     }
     html[dir="ltr"] body {
       font-family: 'Inter', 'Cairo', system-ui, -apple-system, sans-serif;
     }
     .glass-bar {
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.9);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border-color: var(--border-subtle);
     }
     html.dark .glass-bar {
-      background: rgba(11, 17, 32, 0.88);
+      background: rgba(11, 17, 32, 0.9);
     }
     .card-surface {
       background-color: var(--bg-card);
@@ -70,7 +71,36 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     canvas { touch-action: none; }
+
+    /* Clean Lesson Body Typography (prevents text overlap & unstyled lists) */
+    .lesson-html h3 {
+      font-size: 1.05em;
+      font-weight: 800;
+      color: #059669;
+      margin-top: 1.1rem;
+      margin-bottom: 0.4rem;
+    }
+    html.dark .lesson-html h3 {
+      color: #34d399;
+    }
+    .lesson-html p {
+      margin-bottom: 0.65rem;
+      line-height: 1.85;
+    }
+    .lesson-html ul, .lesson-html ol {
+      padding-inline-start: 1.35rem;
+      margin-bottom: 0.75rem;
+      list-style-type: disc;
+    }
+    .lesson-html ol {
+      list-style-type: decimal;
+    }
+    .lesson-html li {
+      margin-bottom: 0.35rem;
+      line-height: 1.75;
+    }
   </style>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body class="min-h-screen flex flex-col antialiased pb-20 md:pb-0 selection:bg-brand-500 selection:text-white">
 
@@ -128,7 +158,7 @@
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
         <select id="studentSwitcher" class="px-2.5 py-1 rounded-lg border border-brand-200 dark:border-brand-700 bg-white dark:bg-slate-900 text-xs font-bold max-w-[130px] truncate"></select>
-        <button type="button" id="barAddStudentBtn" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center hover:bg-slate-100" title="إضافة طالب">
+        <button type="button" id="barAddStudentBtn" aria-label="إضافة طالب جديد" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center hover:bg-slate-100" title="إضافة طالب">
           <svg class="w-4 h-4 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
         </button>
       </div>
@@ -140,57 +170,29 @@
 
     <!-- ==================== VIEW: HOME ==================== -->
     <section id="view-home" class="space-y-8">
-      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-700 via-brand-600 to-emerald-900 text-white p-5 sm:p-10 shadow-lg">
-        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-          <div class="lg:col-span-7 space-y-4">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur text-xs font-bold">
+      <div class="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-brand-700 via-brand-600 to-emerald-900 text-white p-4 sm:p-6 shadow-md">
+        <div class="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div class="space-y-2 max-w-2xl">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 backdrop-blur text-[11px] font-bold">
               <svg class="w-3.5 h-3.5 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
               <span data-i18n="heroBadge">المنهاج الموريتاني الرسمي</span>
             </div>
-            <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold leading-tight" data-i18n="heroTitle">
+            <h1 class="text-xl sm:text-3xl font-extrabold leading-snug" data-i18n="heroTitle">
               منصة الكافي للتعليم الرقمي
             </h1>
-            <p class="text-emerald-50/90 text-xs sm:text-base leading-relaxed" data-i18n="heroDesc">
-              منصة ذكية تساعد أولياء الأمور على تحديد المسار الدراسي الأنسب لأبنائهم، وتوفر دروس الابتدائي والإعدادي والثانوي مع مؤقت مذاكرة ولوحة رسم تفاعلية واختبارات فورية.
+            <p class="text-emerald-50/90 text-xs sm:text-sm leading-relaxed" data-i18n="heroDesc">
+              توجيه ذكي لمسار الطالب مع دروس الابتدائي والإعدادي والثانوي واختبارات فورية.
             </p>
-            <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
-              <button type="button" id="heroWizardBtn" class="px-5 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold text-xs sm:text-sm shadow transition-all flex items-center justify-center gap-2">
-                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
-                <span data-i18n="heroCtaWizard">إنشاء حساب وتحديد مجال الطالب</span>
-              </button>
-              <button type="button" id="heroStartBtn" class="px-5 py-3 rounded-2xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs sm:text-sm backdrop-blur transition-colors flex items-center justify-center gap-2">
-                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-                <span data-i18n="heroCtaLearn">تصفح الدروس</span>
-              </button>
-            </div>
           </div>
-
-          <!-- Track Assessment Summary Card -->
-          <div class="lg:col-span-5">
-            <div class="rounded-2xl sm:rounded-3xl bg-white/10 backdrop-blur-md border border-white/20 p-4 sm:p-6 space-y-3.5">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-amber-300" data-i18n="wizardCardTag">مقياس تحديد المجال الذكي</span>
-                <svg class="w-5 h-5 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/></svg>
-              </div>
-              <h3 class="text-base sm:text-lg font-extrabold" data-i18n="wizardCardTitle">كيف نحدد مسار ابنك الدراسي؟</h3>
-              <ul class="space-y-2 text-xs text-emerald-50/95">
-                <li class="flex items-center gap-2.5">
-                  <span class="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center font-bold text-[11px] shrink-0">1</span>
-                  <span data-i18n="wizardStep1Hint">تسجيل حساب ولي الأمر وإضافة بيانات الطالب والولاية</span>
-                </li>
-                <li class="flex items-center gap-2.5">
-                  <span class="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center font-bold text-[11px] shrink-0">2</span>
-                  <span data-i18n="wizardStep2Hint">الإجابة على 5 أسئلة حول العمر والميول والمستوى</span>
-                </li>
-                <li class="flex items-center gap-2.5">
-                  <span class="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center font-bold text-[11px] shrink-0">3</span>
-                  <span data-i18n="wizardStep3Hint">تخصيص الدروس وإصدار بطاقة الطالب ومتابعة التقدم</span>
-                </li>
-              </ul>
-              <button type="button" id="heroCardStartBtn" class="w-full py-2.5 rounded-xl bg-white text-brand-700 font-extrabold text-xs hover:bg-emerald-50 transition-colors" data-i18n="startAssessmentNow">
-                ابدأ التقييم الآن
-              </button>
-            </div>
+          <div class="flex flex-row sm:flex-col lg:flex-row gap-2 shrink-0">
+            <button type="button" id="heroWizardBtn" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold text-xs shadow transition-all flex items-center justify-center gap-1.5 whitespace-nowrap">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+              <span data-i18n="heroCtaWizard">بوابة ولي الأمر</span>
+            </button>
+            <button type="button" id="heroStartBtn" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs backdrop-blur transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              <span data-i18n="heroCtaLearn">تصفح الدروس</span>
+            </button>
           </div>
         </div>
       </div>
@@ -285,9 +287,8 @@
       </div>
     </section>
 
-    <!-- ==================== VIEW: ADVANCED ACCOUNT & TRACK ASSESSMENT ==================== -->
+    <!-- ==================== VIEW: ACCOUNT & WIZARD ==================== -->
     <section id="view-account" class="hidden space-y-5">
-      <!-- Logged-In Family Dashboard (Shown when account exists and not adding new student) -->
       <div id="accountDashboardBox" class="hidden max-w-4xl mx-auto space-y-5">
         <div class="card-surface rounded-3xl p-5 sm:p-7 space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/70 dark:border-slate-800 pb-4">
@@ -298,13 +299,16 @@
                 <p class="text-xs text-slate-500 dark:text-slate-400" id="dashParentMeta"></p>
               </div>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="copyParentPortalLinkBtn" class="px-3 py-2 rounded-xl border border-brand-200 dark:border-brand-800 bg-brand-50 dark:bg-brand-950/30 text-brand-700 dark:text-brand-400 text-xs font-bold flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                <span>نسخ رابط لوحة ولي الأمر</span>
+              </button>
               <button type="button" id="dashAddStudentBtn" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">+ إضافة طالب</button>
               <button type="button" id="dashLogoutBtn" class="px-3.5 py-2 rounded-xl border border-rose-200 text-rose-600 text-xs font-bold">خروج</button>
             </div>
           </div>
 
-          <!-- Progress Stats -->
           <div class="grid grid-cols-3 gap-3">
             <div class="rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 p-3.5 text-center">
               <div class="text-xl sm:text-2xl font-extrabold text-brand-700 dark:text-brand-400" id="statCompleted">0</div>
@@ -320,7 +324,6 @@
             </div>
           </div>
 
-          <!-- Student Cards -->
           <div class="space-y-2.5">
             <h3 class="text-sm font-extrabold">ملفات الطلاب المسجلين</h3>
             <div id="dashStudentsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
@@ -328,7 +331,6 @@
         </div>
       </div>
 
-      <!-- Registration / Login Card -->
       <div id="accountAuthCard" class="max-w-3xl mx-auto card-surface rounded-3xl p-5 sm:p-8 space-y-5 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/70 dark:border-slate-800 pb-4">
           <div class="flex gap-2">
@@ -338,12 +340,44 @@
           <span id="wizardStepIndicator" class="text-xs font-bold text-brand-600 dark:text-brand-400">الخطوة 1 من 4</span>
         </div>
 
+        <!-- Quick Social / Bot Sign-In Bar for Parents -->
+        <div class="rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-slate-700 dark:text-slate-200">دخول سريع لولي الأمر</span>
+            <button type="button" id="copyStandaloneParentUrlBtn" class="text-[11px] font-bold text-brand-600 dark:text-brand-400 hover:underline">نسخ رابط البوابة المستقل (#/parent)</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button type="button" id="tgLoginBtn" class="px-3.5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-extrabold flex items-center justify-center gap-2 transition-colors">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.07-.2-.08-.06-.19-.04-.27-.02-.12.02-1.96 1.25-5.54 3.66-.52.36-1 .53-1.42.52-.47-.01-1.37-.26-2.03-.48-.82-.27-1.47-.42-1.42-.88.03-.24.37-.49 1.02-.74 4-1.74 6.67-2.89 8.01-3.45 3.81-1.59 4.6-1.87 5.12-1.88.11 0 .37.03.53.17.14.11.18.26.2.38-.01.07.01.25 0 .39z"/></svg>
+              <span>الدخول عبر بوت تيليجرام</span>
+            </button>
+            <button type="button" id="googleLoginBtn" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-extrabold flex items-center justify-center gap-2 transition-colors">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 1.77 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.91 6.16-4.91z"/><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.51-1.14 2.79-2.4 3.65l3.71 2.88c2.17-2 3.71-4.95 3.71-8.77z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#34A853" d="M12 23c3.24 0 5.95-1.08 7.93-2.91l-3.71-2.88c-1.08.72-2.45 1.16-4.22 1.16-2.86 0-5.29-2.31-6.16-4.91l-3.66 2.84C3.99 20.53 7.7 23 12 23z"/></svg>
+              <span>الدخول بحساب Google</span>
+            </button>
+          </div>
+          <div id="tgBotHelpBox" class="hidden pt-2 border-t border-slate-200/70 dark:border-slate-800 space-y-2 text-[11px] text-slate-600 dark:text-slate-300">
+            <p>أرسل <strong>/start</strong> إلى بوت الكافي على تيليجرام للحصول على رابط دخول فوري خاص بك، أو أدخل اسم البوت أدناه:</p>
+            <div class="flex gap-2" dir="ltr">
+              <input id="tgBotUsernameInput" type="text" value="alkafi_mauritanian_bot" placeholder="bot_username" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs" />
+              <a id="tgBotOpenLink" href="https://t.me/alkafi_mauritanian_bot?start=login" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-sky-500 text-white font-bold text-xs whitespace-nowrap">فتح البوت</a>
+            </div>
+          </div>
+          <div id="googleSetupBox" class="hidden pt-2 border-t border-slate-200/70 dark:border-slate-800 space-y-2 text-[11px] text-slate-600 dark:text-slate-300">
+            <p>أدخل معرف عميل Google (Google Client ID) لتفعيل الدخول الفوري، أو جرّب الدخول التجريبي:</p>
+            <div class="flex flex-wrap gap-2" dir="ltr">
+              <input id="googleClientIdInput" type="text" placeholder="123456-xxx.apps.googleusercontent.com" class="flex-1 min-w-[180px] px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs" />
+              <button type="button" id="saveGoogleClientIdBtn" class="px-3 py-1.5 rounded-lg bg-brand-600 text-white font-bold text-xs">حفظ</button>
+              <button type="button" id="demoGoogleLoginBtn" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-100 font-bold text-xs">دخول تجريبي</button>
+            </div>
+          </div>
+        </div>
+
         <div id="registerWizardBox" class="space-y-5">
           <div class="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
             <div id="wizardProgressBar" class="h-full bg-brand-600 transition-all duration-300" style="width: 25%;"></div>
           </div>
 
-          <!-- STEP 1: Parent Info + Mauritanian Phone Validation + Password Strength -->
           <div id="wizStep1" class="space-y-4">
             <div class="space-y-1">
               <h2 class="text-lg sm:text-xl font-extrabold" data-i18n="wiz1Title">بيانات ولي الأمر</h2>
@@ -398,7 +432,6 @@
             </div>
           </div>
 
-          <!-- STEP 2: Student Profile -->
           <div id="wizStep2" class="hidden space-y-4">
             <div class="space-y-1">
               <h2 class="text-lg sm:text-xl font-extrabold">ملف الطالب</h2>
@@ -420,7 +453,6 @@
             </div>
           </div>
 
-          <!-- STEP 3: 5 Questions -->
           <div id="wizStep3" class="hidden space-y-4">
             <div class="space-y-1">
               <h2 class="text-lg sm:text-xl font-extrabold" data-i18n="wiz2Title">أسئلة تحديد مجال الطالب</h2>
@@ -532,7 +564,6 @@
             </div>
           </div>
 
-          <!-- STEP 4: Recommendation & Student Card -->
           <div id="wizStep4" class="hidden space-y-4">
             <div class="rounded-2xl bg-gradient-to-br from-emerald-50 to-amber-50/70 dark:from-emerald-950/50 dark:to-slate-900 border border-emerald-200 dark:border-emerald-800/50 p-5 space-y-2.5">
               <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-600 text-white text-xs font-bold">
@@ -575,7 +606,6 @@
           </div>
         </div>
 
-        <!-- LOGIN BOX -->
         <div id="loginBox" class="hidden space-y-4">
           <div class="space-y-1">
             <h2 class="text-lg sm:text-xl font-extrabold" data-i18n="loginTitle">تسجيل دخول ولي الأمر</h2>
@@ -603,14 +633,13 @@
 
     <!-- ==================== VIEW: STUDENT LEARNING PORTAL ==================== -->
     <section id="view-learn" class="hidden space-y-4">
-      <!-- Compact Filter & Study Timer Bar -->
-      <div class="card-surface rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 space-y-3">
+      <!-- Filter Bar (Hidden on mobile when reading a lesson so screen stays uncluttered!) -->
+      <div id="learnFilterBox" class="card-surface rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 space-y-3">
         <div class="flex items-center gap-2">
           <div class="relative flex-1">
             <svg class="w-4 h-4 text-slate-400 absolute top-1/2 -translate-y-1/2 start-3 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
             <input id="searchInput" type="search" placeholder="ابحث عن درس..." class="w-full ps-9 pe-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
           </div>
-          <!-- Built-in Pomodoro Focus Timer -->
           <button type="button" id="timerToggleBtn" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center gap-1.5 shrink-0 hover:bg-slate-100 dark:hover:bg-slate-800">
             <svg class="w-4 h-4 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
             <span id="timerDisplay" dir="ltr">25:00</span>
@@ -632,7 +661,6 @@
           </button>
         </div>
 
-        <!-- Track Progress Bar -->
         <div class="flex items-center gap-3 pt-1">
           <div class="flex-1 h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
             <div id="trackProgressBar" class="h-full bg-brand-600 transition-all duration-300" style="width: 0%;"></div>
@@ -650,18 +678,24 @@
         </div>
       </div>
 
-      <!-- Lessons Grid + Reader Split -->
+      <!-- Clean Master-Detail Layout (Mobile switches cleanly between List & Reader!) -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <div class="lg:col-span-5 space-y-2.5" id="lessonsList"></div>
 
-        <div class="lg:col-span-7 card-surface rounded-3xl p-4 sm:p-7 space-y-5" id="lessonReaderCard">
+        <div class="hidden lg:block lg:col-span-7 card-surface rounded-3xl p-4 sm:p-7 space-y-5 overflow-hidden" id="lessonReaderCard">
           <div id="readerEmpty" class="text-center py-10 text-slate-500 dark:text-slate-400 text-xs sm:text-sm" data-i18n="selectLessonHint">
             اختر درساً من القائمة لعرض المحتوى التفاعلي والاختبار.
           </div>
 
           <div id="readerContent" class="hidden space-y-5">
+            <!-- Mobile Back to Lessons Button -->
+            <button type="button" id="mobileBackToListBtn" class="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+              <span>العودة لقائمة الدروس</span>
+            </button>
+
             <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200/70 dark:border-slate-800 pb-3.5">
-              <div class="space-y-1">
+              <div class="space-y-1 min-w-0 flex-1">
                 <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold text-brand-600 dark:text-brand-400">
                   <span id="rStageBadge"></span>
                   <span>•</span>
@@ -669,13 +703,13 @@
                   <span>•</span>
                   <span id="rWeekBadge"></span>
                 </div>
-                <h3 id="rTitle" class="text-lg sm:text-2xl font-extrabold"></h3>
+                <h3 id="rTitle" class="text-lg sm:text-2xl font-extrabold leading-snug"></h3>
               </div>
-              <div class="flex items-center gap-1.5">
-                <button type="button" id="speakLessonBtn" class="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800" title="استماع للدرس">
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" id="speakLessonBtn" aria-label="استماع للدرس" class="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800" title="استماع للدرس">
                   <svg class="w-4 h-4 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
                 </button>
-                <button type="button" id="bookmarkLessonBtn" class="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800" title="حفظ في المفضلة">
+                <button type="button" id="bookmarkLessonBtn" aria-label="حفظ في المفضلة" class="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800" title="حفظ في المفضلة">
                   <svg id="bookmarkIcon" class="w-4 h-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
                 </button>
                 <button type="button" id="completeLessonBtn" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center gap-1 hover:bg-slate-100 dark:hover:bg-slate-800">
@@ -687,19 +721,16 @@
               </div>
             </div>
 
-            <!-- YouTube Video Player -->
             <div id="rVideoBox" class="hidden rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 aspect-video bg-slate-950">
               <iframe id="rVideoFrame" class="w-full h-full" src="" title="فيديو الدرس" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
             </div>
 
-            <!-- Developer Illustration / Drawing -->
             <div id="rDrawingBox" class="hidden rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 p-3 text-center">
               <img id="rDrawingImg" src="" alt="رسم توضيحي للدرس" class="max-w-full h-auto mx-auto rounded-xl max-h-72 object-contain" />
             </div>
 
-            <div id="rHtmlBody" class="prose prose-sm sm:prose-base dark:prose-invert max-w-none leading-relaxed space-y-3" style="font-size: 16px;"></div>
+            <div id="rHtmlBody" class="lesson-html max-w-none" style="font-size: 16px;"></div>
 
-            <!-- Interactive Canvas Lab -->
             <div class="rounded-2xl border border-slate-200 dark:border-slate-700 p-3.5 space-y-2.5 bg-slate-50/70 dark:bg-slate-900/50">
               <div class="flex items-center justify-between gap-2">
                 <div>
@@ -711,9 +742,9 @@
                   <button type="button" data-student-pen="#059669" class="w-4 h-4 rounded-full bg-emerald-600"></button>
                   <button type="button" data-student-pen="#0284c7" class="w-4 h-4 rounded-full bg-sky-600"></button>
                   <button type="button" id="canvasResetBtn" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-1">
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-                  <span data-i18n="canvasClear">مسح</span>
-                </button>
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                    <span data-i18n="canvasClear">مسح</span>
+                  </button>
                 </div>
               </div>
               <div class="relative w-full h-52 sm:h-56 rounded-xl overflow-hidden bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
@@ -721,7 +752,6 @@
               </div>
             </div>
 
-            <!-- Quiz Section -->
             <div class="space-y-3 pt-2 border-t border-slate-200/70 dark:border-slate-800">
               <h4 class="text-sm sm:text-base font-extrabold" data-i18n="quizTitle">اختبار الفهم السريع</h4>
               <div id="quizContainer" class="space-y-3"></div>
@@ -734,18 +764,18 @@
     <!-- ==================== VIEW: LEGAL & SUPPORT PAGES ==================== -->
     <section id="view-legal" class="hidden space-y-5">
       <div class="card-surface rounded-3xl p-4 sm:p-8 space-y-5">
-        <div class="flex gap-2 overflow-x-auto no-scrollbar border-b border-slate-200/70 dark:border-slate-800 pb-3">
-          <button type="button" data-legal-tab="about" class="legal-tab px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-brand-600 text-white" data-i18n="tabAbout">من نحن</button>
-          <button type="button" data-legal-tab="privacy" class="legal-tab px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-100 dark:bg-slate-800" data-i18n="tabPrivacy">الخصوصية (+13)</button>
-          <button type="button" data-legal-tab="terms" class="legal-tab px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-100 dark:bg-slate-800" data-i18n="tabTerms">الشروط</button>
-          <button type="button" data-legal-tab="deletion" class="legal-tab px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-100 dark:bg-slate-800" data-i18n="tabDeletion">حذف الحساب</button>
-          <button type="button" data-legal-tab="support" class="legal-tab px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-100 dark:bg-slate-800" data-i18n="tabSupport">التواصل</button>
+        <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 border-b border-slate-200/70 dark:border-slate-800 pb-3">
+          <button type="button" data-legal-tab="about" class="legal-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white" data-i18n="tabAbout">من نحن</button>
+          <button type="button" data-legal-tab="privacy" class="legal-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800" data-i18n="tabPrivacy">الخصوصية (+13)</button>
+          <button type="button" data-legal-tab="terms" class="legal-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800" data-i18n="tabTerms">الشروط</button>
+          <button type="button" data-legal-tab="deletion" class="legal-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800" data-i18n="tabDeletion">حذف الحساب</button>
+          <button type="button" data-legal-tab="support" class="legal-tab col-span-2 sm:col-span-1 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800" data-i18n="tabSupport">التواصل</button>
         </div>
         <div id="legalContent" class="space-y-4 text-xs sm:text-sm leading-relaxed"></div>
       </div>
     </section>
 
-    <!-- ==================== VIEW: HIDDEN ADMIN DASHBOARD (#/admin) ==================== -->
+    <!-- ==================== VIEW: ADMIN DASHBOARD (#/admin) ==================== -->
     <section id="view-admin" class="hidden space-y-5">
       <div id="adminLoginCard" class="max-w-lg mx-auto card-surface rounded-3xl p-5 sm:p-8 space-y-4">
         <div class="space-y-1">
@@ -769,7 +799,6 @@
       </div>
 
       <div id="adminWorkspace" class="hidden space-y-5">
-        <!-- Admin Header -->
         <div class="card-surface rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-base sm:text-lg font-extrabold" data-i18n="adminPanelTitle">لوحة إدارة المنصة</h2>
@@ -782,7 +811,6 @@
           </div>
         </div>
 
-        <!-- Admin KPI Stats -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div class="card-surface rounded-2xl p-3.5">
             <div class="text-[11px] font-bold text-slate-500">إجمالي الدروس</div>
@@ -802,22 +830,22 @@
           </div>
         </div>
 
-        <!-- Admin Tabs + Filter -->
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
-            <button type="button" data-admin-tab="lessons" class="admin-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white whitespace-nowrap">الدروس والاختبارات</button>
-            <button type="button" data-admin-tab="users" class="admin-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 whitespace-nowrap">المستخدمون</button>
-            <button type="button" data-admin-tab="subs" class="admin-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 whitespace-nowrap">الاشتراكات المحلية</button>
-            <button type="button" data-admin-tab="deletions" class="admin-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 whitespace-nowrap">طلبات الحذف</button>
+        <!-- Clean 2x2 Grid on Mobile so Tabs Never Clip -->
+        <div class="space-y-3">
+          <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
+            <button type="button" data-admin-tab="lessons" class="admin-tab px-3 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white">الدروس والاختبارات</button>
+            <button type="button" data-admin-tab="users" class="admin-tab px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800">المستخدمون</button>
+            <button type="button" data-admin-tab="subs" class="admin-tab px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800">الاشتراكات</button>
+            <button type="button" data-admin-tab="deletions" class="admin-tab px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800">طلبات الحذف</button>
           </div>
-          <div id="adminLessonsFilterRow" class="flex items-center gap-2 w-full sm:w-auto">
+          <div id="adminLessonsFilterRow" class="flex items-center gap-2">
             <select id="adminStageFilter" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs font-bold">
               <option value="all">كل المراحل</option>
               <option value="primary">الابتدائي</option>
               <option value="college">الإعدادي</option>
               <option value="lycee">الثانوي</option>
             </select>
-            <input id="adminSearchInput" type="search" placeholder="بحث..." class="flex-1 sm:w-44 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs" />
+            <input id="adminSearchInput" type="search" placeholder="بحث في الدروس..." class="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs" />
           </div>
         </div>
 
@@ -838,7 +866,7 @@
             </div>
             <div>
               <label class="block text-xs font-bold mb-1">الصف</label>
-              <input id="fGrade" required placeholder="6AF / 4AS / 7ème" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs" />
+              <input id="fGrade" required placeholder="1AF / 4AS / 7ème" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs" />
             </div>
             <div>
               <label class="block text-xs font-bold mb-1">الشعبة</label>
@@ -846,7 +874,7 @@
             </div>
             <div>
               <label class="block text-xs font-bold mb-1">المادة</label>
-              <input id="fSubject" required placeholder="الرياضيات" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs" />
+              <input id="fSubject" required placeholder="اللغة العربية" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs" />
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -883,10 +911,9 @@
               <input id="fDrawingUrl" type="text" dir="ltr" placeholder="https://... أو استخدم لوحة الرسم أدناه" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs" />
             </div>
           </div>
-
           <div class="rounded-2xl border border-slate-200 dark:border-slate-700 p-3 space-y-2 bg-slate-50/70 dark:bg-slate-900/40">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-bold">لوحة رسم المطور (ارسم شكلاً توضيحياً للدرس)</span>
+              <span class="text-xs font-bold">لوحة رسم المطور</span>
               <div class="flex items-center gap-1.5">
                 <button type="button" data-pen-color="#059669" class="w-5 h-5 rounded-full bg-emerald-600 ring-2 ring-offset-1 ring-emerald-600"></button>
                 <button type="button" data-pen-color="#f59e0b" class="w-5 h-5 rounded-full bg-amber-500"></button>
@@ -899,7 +926,6 @@
               <canvas id="adminDrawCanvas" class="w-full h-full cursor-crosshair"></canvas>
             </div>
           </div>
-
           <div class="flex items-center justify-between">
             <label class="inline-flex items-center gap-2 text-xs font-bold cursor-pointer">
               <input id="fPublished" type="checkbox" checked class="w-4 h-4 accent-brand-600 rounded" />
@@ -909,7 +935,6 @@
           </div>
         </form>
 
-        <!-- Bulk Lessons Importer Form -->
         <form id="adminBulkForm" class="hidden card-surface rounded-3xl p-4 sm:p-6 space-y-3 border-2 border-brand-500/40">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-sm sm:text-base font-extrabold">إضافة عدد كبير من الدروس دفعة واحدة</h3>
@@ -918,22 +943,21 @@
               <button type="button" id="cancelBulkBtn" class="text-xs font-bold text-slate-500">إلغاء</button>
             </div>
           </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400">ارفع ملف <strong>JSON</strong> أو <strong>CSV</strong> من هاتفك، أو الصق قائمة الدروس أدناه ليتم حفظها ونشرها جميعاً دفعة واحدة.</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">ارفع ملف JSON أو CSV من هاتفك، أو الصق قائمة الدروس أدناه.</p>
           <div class="flex flex-wrap items-center gap-2">
             <input id="bulkFileInput" type="file" accept=".json,.csv,.txt" class="text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-brand-50 file:text-brand-700" />
             <span id="bulkCountBadge" class="text-xs font-bold text-brand-600"></span>
           </div>
-          <textarea id="bulkTextInput" rows="7" dir="ltr" placeholder='[{"app_level":"primary","grade":"2AF","subject":"الرياضيات","title":"الجمع والطرح","html_body":"<p>...</p>","is_published":1}]' class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs font-mono"></textarea>
+          <textarea id="bulkTextInput" rows="6" dir="ltr" placeholder='[{"app_level":"primary","grade":"1AF","subject":"اللغة العربية","title":"...","html_body":"<p>...</p>","is_published":1}]' class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs font-mono"></textarea>
           <div class="flex items-center justify-between">
             <label class="inline-flex items-center gap-2 text-xs font-bold cursor-pointer">
               <input id="bulkAutoPublish" type="checkbox" checked class="w-4 h-4 accent-brand-600 rounded" />
-              <span>نشر جميع الدروس المستوردة فوراً</span>
+              <span>نشر جميع الدروس فوراً</span>
             </label>
-            <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-extrabold">استيراد وحفظ الكل</button>
+            <button type="submit" id="bulkSubmitBtn" class="px-5 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-extrabold">استيراد وحفظ الكل</button>
           </div>
         </form>
 
-        <!-- Quiz Builder Modal/Form -->
         <form id="adminQuizForm" class="hidden card-surface rounded-3xl p-4 sm:p-6 space-y-3 border-2 border-amber-400/60">
           <div class="flex items-center justify-between">
             <h3 id="quizFormHeading" class="text-sm font-extrabold">إضافة سؤال اختبار للدرس</h3>
@@ -972,7 +996,7 @@
 
   </main>
 
-  <!-- Install App Modal (Fallback for iOS/Preview) -->
+  <!-- Install Modal -->
   <div id="installModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="card-surface rounded-3xl max-w-sm w-full p-6 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between">
@@ -980,7 +1004,7 @@
         <button type="button" id="closeInstallModal" class="text-xs font-bold text-slate-500">إغلاق</button>
       </div>
       <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-        يمكنك تثبيت المنصة كتطبيق مستقل على شاشة هاتفك الرئيسية للوصول السريع والعمل بسلاسة:
+        يمكنك تثبيت المنصة كتطبيق مستقل على شاشة هاتفك الرئيسية للوصول السريع:
       </p>
       <ul class="space-y-2 text-xs text-slate-600 dark:text-slate-300">
         <li><strong>أندرويد (Chrome):</strong> اضغط قائمة المتصفح (⋮) ثم اختر <strong>تثبيت التطبيق / إضافة إلى الشاشة الرئيسية</strong>.</li>
@@ -1021,8 +1045,8 @@
     </button>
   </nav>
 
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-2xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-xs font-bold shadow-lg whitespace-nowrap"></div>
+  <!-- Toast -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-2xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-xs font-bold shadow-lg max-w-[90vw] text-center"></div>
 
   <script>
     const DEFAULT_API_URL = 'https://elkafi-web.jmali.workers.dev';
@@ -1051,8 +1075,8 @@
         installBtnShort: 'تثبيت',
         heroBadge: 'المنهاج الموريتاني الرسمي',
         heroTitle: 'منصة الكافي للتعليم الرقمي',
-        heroDesc: 'منصة ذكية تساعد أولياء الأمور على تحديد المسار الدراسي الأنسب لأبنائهم، وتوفر دروس الابتدائي والإعدادي والثانوي مع مؤقت مذاكرة ولوحة رسم تفاعلية واختبارات فورية.',
-        heroCtaWizard: 'إنشاء حساب وتحديد مجال الطالب',
+        heroDesc: 'توجيه ذكي لمسار الطالب مع دروس الابتدائي والإعدادي والثانوي واختبارات فورية.',
+        heroCtaWizard: 'بوابة ولي الأمر',
         heroCtaLearn: 'تصفح الدروس',
         wizardCardTag: 'مقياس تحديد المجال الذكي',
         wizardCardTitle: 'كيف نحدد مسار ابنك الدراسي؟',
@@ -1110,7 +1134,7 @@
         adminTokenLabel: 'رمز الدخول',
         adminConnectBtn: 'دخول',
         adminDemoBtn: 'معاينة',
-        adminPanelTitle: 'إدارة الدروس'
+        adminPanelTitle: 'لوحة إدارة المنصة'
       },
       fr: {
         brandName: 'Al-Kafi',
@@ -1123,8 +1147,8 @@
         installBtnShort: 'Installer',
         heroBadge: 'Programme Scolaire Mauritanien',
         heroTitle: 'Plateforme Al-Kafi',
-        heroDesc: 'Une plateforme intelligente permettant aux parents d’orienter leurs enfants et d’accéder aux cours du Primaire, Collège et Lycée avec minuteur d’étude et quiz corrigés.',
-        heroCtaWizard: 'Créer un compte & Orienter',
+        heroDesc: 'Orientation intelligente et cours du Primaire, Collège et Lycée avec quiz.',
+        heroCtaWizard: 'Espace Parent',
         heroCtaLearn: 'Explorer les cours',
         wizardCardTag: 'Test d’orientation intelligent',
         wizardCardTitle: 'Comment orienter votre enfant ?',
@@ -1182,7 +1206,7 @@
         adminTokenLabel: 'Code d’accès',
         adminConnectBtn: 'Connexion',
         adminDemoBtn: 'Démo',
-        adminPanelTitle: 'Gestion des Cours'
+        adminPanelTitle: 'Administration'
       }
     };
 
@@ -1198,8 +1222,8 @@
         title_fr: 'La lettre Alif (أ) et Gaf (گ)',
         badge_char: 'گ',
         html_body: '<h3>أهداف الدرس</h3><p>يتعرف التلميذ على رسم ونطق حرف <strong>الألف (أ)</strong> وحرف <strong>الگاف (گ)</strong> في أول ووسط وآخر الكلمة.</p><ul><li>أمثلة: أرنب، أسد، گمر، گلم.</li><li>استخدم لوحة الرسم التفاعلية أدناه لتتبع الحرف بإصبعك.</li></ul>',
-        html_body_fr: '<h3>Objectifs de la leçon</h3><p>L’élève apprend à reconnaître et tracer la lettre <strong>Alif (أ)</strong> et la lettre <strong>Gaf (گ)</strong>.</p><ul><li>Exemples : أرنب، أسد، گمر.</li><li>Utilisez le tableau interactif ci-dessous pour tracer la lettre.</li></ul>',
-        interactive_json: '{"mode":"trace","guideChar":"گ","hintAr":"ارسم حرف الگاف (گ) متبعاً النقاط","hintFr":"Tracez la lettre Gaf (گ) en suivant le modèle"}',
+        html_body_fr: '<h3>Objectifs de la leçon</h3><p>L’élève apprend à reconnaître et tracer la lettre <strong>Alif (أ)</strong> et la lettre <strong>Gaf (گ)</strong>.</p>',
+        interactive_json: '{"mode":"trace","guideChar":"گ","hintAr":"ارسم حرف الگاف (گ) متبعاً النقاط","hintFr":"Tracez la lettre Gaf (گ)"}',
         is_published: 1
       },
       {
@@ -1213,8 +1237,8 @@
         title_fr: 'Théorème de Pythagore et applications',
         badge_char: '∑',
         html_body: '<h3>نص المبرهنة</h3><p>في كل مثلث قائم الزاوية، مربع طول الوتر يساوي مجموع مربعي طولي الضلعين القائمين:</p><p dir="ltr" style="font-weight:700;font-size:1.15em;">BC² = AB² + AC²</p><ul><li>مثال تطبيقي: إذا كان AB = 3 cm و AC = 4 cm فإن BC = 5 cm.</li></ul>',
-        html_body_fr: '<h3>Énoncé du théorème</h3><p>Dans un triangle rectangle, le carré de l’hypoténuse est égal à la somme des carrés des deux autres côtés :</p><p style="font-weight:700;font-size:1.15em;">BC² = AB² + AC²</p><ul><li>Exemple : si AB = 3 cm et AC = 4 cm alors BC = 5 cm.</li></ul>',
-        interactive_json: '{"mode":"geometry","shape":"right_triangle","hintAr":"تأمل المثلث القائم 3-4-5 وجرب الرسم الحر","hintFr":"Observez le triangle rectangle 3-4-5"}',
+        html_body_fr: '<h3>Énoncé du théorème</h3><p>Dans un triangle rectangle, BC² = AB² + AC².</p>',
+        interactive_json: '{"mode":"geometry","shape":"right_triangle","hintAr":"تأمل المثلث القائم 3-4-5 وجرب الرسم الحر","hintFr":"Triangle rectangle 3-4-5"}',
         is_published: 1
       },
       {
@@ -1227,9 +1251,9 @@
         title: 'دراسة الدوال العددية والنهايات (التحضير للبكالوريا)',
         title_fr: 'Étude des fonctions numériques et limites (Bac)',
         badge_char: 'ƒ',
-        html_body: '<h3>مراجعة أساسية للبكالوريا</h3><p>لدراسة تغيرات دالة عددية <strong>f(x)</strong> نتبع المراحل التالية:</p><ol><li>تحديد مجموعة التعريف <strong>D_f</strong>.</li><li>حساب النهايات عند أطراف مجموعة التعريف وتحديد المقاربات.</li><li>حساب الدالة المشتقة <strong>f\'(x)</strong> ودراسة إشارتها.</li></ol>',
-        html_body_fr: '<h3>Révision Baccalauréat</h3><p>Pour étudier les variations d’une fonction numérique <strong>f(x)</strong> :</p><ol><li>Déterminer le domaine de définition <strong>D_f</strong>.</li><li>Calculer les limites aux bornes et identifier les asymptotes.</li><li>Calculer la dérivée <strong>f\'(x)</strong> et dresser le tableau de variations.</li></ol>',
-        interactive_json: '{"mode":"plot","fn":"x^2 - 2x - 1","hintAr":"تمثيل بياني للدالة التربيعية f(x) = x² - 2x - 1","hintFr":"Courbe représentative de f(x) = x² - 2x - 1"}',
+        html_body: '<h3>مراجعة أساسية للبكالوريا</h3><p>لدراسة تغيرات دالة عددية <strong>f(x)</strong> نتبع المراحل التالية:</p><ol><li>تحديد مجموعة التعريف <strong>D_f</strong>.</li><li>حساب النهايات وتحديد المقاربات.</li><li>حساب المشتقة <strong>f\'(x)</strong> ودراسة إشارتها.</li></ol>',
+        html_body_fr: '<h3>Révision Baccalauréat</h3><p>Étude des variations d’une fonction numérique f(x).</p>',
+        interactive_json: '{"mode":"plot","fn":"x^2 - 2x - 1","hintAr":"تمثيل بياني للدالة التربيعية f(x) = x² - 2x - 1","hintFr":"Courbe de f(x) = x² - 2x - 1"}',
         is_published: 1
       }
     ];
@@ -1243,24 +1267,6 @@
         correct_index: 0,
         explanation_ar: 'كلمة أسد تبدأ بحرف الألف المهموز (أ).',
         explanation_fr: 'Le mot أسد commence bien par la lettre أ.'
-      }],
-      2: [{
-        id: 2,
-        question_ar: 'في مثلث قائم، إذا كان طولا ضلعي الزاوية القائمة 6 و 8، فما طول الوتر؟',
-        question_fr: 'Dans un triangle rectangle de côtés 6 et 8, quelle est la longueur de l’hypoténuse ?',
-        options: [{ ar: '10', fr: '10' }, { ar: '12', fr: '12' }, { ar: '14', fr: '14' }],
-        correct_index: 0,
-        explanation_ar: 'لأن 6² + 8² = 36 + 64 = 100، وجذر 100 يساوي 10.',
-        explanation_fr: 'Car 6² + 8² = 36 + 64 = 100, et √100 = 10.'
-      }],
-      3: [{
-        id: 3,
-        question_ar: 'ما هي مشتقة الدالة f(x) = x² - 2x - 1؟',
-        question_fr: 'Quelle est la dérivée de f(x) = x² - 2x - 1 ?',
-        options: [{ ar: '2x - 2', fr: '2x - 2' }, { ar: 'x² - 2', fr: 'x² - 2' }, { ar: '2x + 1', fr: '2x + 1' }],
-        correct_index: 0,
-        explanation_ar: 'مشتقة x² هي 2x ومشتقة -2x هي -2 ومشتقة الثابت 0.',
-        explanation_fr: 'La dérivée de x² est 2x, celle de -2x est -2 et celle de -1 est 0.'
       }]
     };
 
@@ -1284,6 +1290,7 @@
       apiBaseUrl: safeStorage.get('alkafi_api_url', DEFAULT_API_URL),
       adminToken: safeStorage.get('alkafi_admin_token', ''),
       adminLoggedIn: false,
+      adminDemoMode: false,
       account: savedAccount,
       activeStudentIdx: 0,
       progress: savedProgress,
@@ -1299,7 +1306,7 @@
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 3500);
     }
 
     function applyTheme() {
@@ -1341,13 +1348,11 @@
         ? (state.account.students[state.activeStudentIdx] || state.account.students[0])
         : null;
 
-      // Home stage cards: show ONLY active student's stage when logged in
       document.querySelectorAll('[data-stage-card]').forEach(card => {
         const cardStage = card.getAttribute('data-stage-card');
         card.classList.toggle('hidden', Boolean(activeSt && cardStage !== activeSt.assigned_app_level));
       });
 
-      // Learn stage pills: hide other stages & 'all' when logged in so student only sees their track + saved
       document.querySelectorAll('[data-stage-pill]').forEach(pill => {
         const pStage = pill.getAttribute('data-stage-pill');
         if (!activeSt) {
@@ -1404,17 +1409,41 @@
 
         const grid = document.getElementById('dashStudentsGrid');
         const stageNames = { primary: 'الابتدائي', college: 'الإعدادي', lycee: 'الثانوي' };
-        grid.innerHTML = state.account.students.map((s, i) => `
-          <div class="rounded-2xl border ${i === state.activeStudentIdx ? 'border-brand-500 bg-brand-50/40 dark:bg-brand-950/20' : 'border-slate-200 dark:border-slate-700'} p-4 flex items-center justify-between gap-3">
-            <div>
-              <div class="font-extrabold text-sm">${s.student_name}</div>
-              <div class="text-xs text-slate-500 dark:text-slate-400">${stageNames[s.assigned_app_level]} • ${s.assigned_grade}${s.assigned_stream ? ' (' + s.assigned_stream + ')' : ''}</div>
+        const defaultSubjects = ['اللغة العربية', 'الرياضيات', 'الفيزياء والكيمياء', 'العلوم الطبيعية', 'اللغة الفرنسية', 'التربية الإسلامية', 'التاريخ والجغرافيا'];
+        grid.innerHTML = state.account.students.map((s, i) => {
+          const levelSubjects = [...new Set([...defaultSubjects, ...lessonsData.filter(l => l.app_level === s.assigned_app_level).map(l => l.subject)])];
+          const allowedList = Array.isArray(s.allowed_subjects) ? s.allowed_subjects : [];
+          return `
+          <div class="rounded-2xl border ${i === state.activeStudentIdx ? 'border-brand-500 bg-brand-50/40 dark:bg-brand-950/20' : 'border-slate-200 dark:border-slate-700'} p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="font-extrabold text-sm">${s.student_name}</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400">${stageNames[s.assigned_app_level]} • ${s.assigned_grade}${s.assigned_stream ? ' (' + s.assigned_stream + ')' : ''}</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-copy-student-link="${i}" class="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-[11px] font-bold hover:bg-slate-100 dark:hover:bg-slate-800">رابط الطالب</button>
+                <button type="button" data-select-student="${i}" class="px-3 py-1.5 rounded-xl text-xs font-bold ${i === state.activeStudentIdx ? 'bg-brand-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}">
+                  ${i === state.activeStudentIdx ? 'نشط' : 'تفعيل'}
+                </button>
+              </div>
             </div>
-            <button type="button" data-select-student="${i}" class="px-3 py-1.5 rounded-xl text-xs font-bold ${i === state.activeStudentIdx ? 'bg-brand-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}">
-              ${i === state.activeStudentIdx ? 'نشط' : 'تفعيل'}
-            </button>
-          </div>
-        `).join('');
+            <div class="pt-2 border-t border-slate-200/60 dark:border-slate-700/60 space-y-1.5">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="font-bold text-slate-600 dark:text-slate-300">المحتوى والمواد المسموحة للطالب:</span>
+                <span class="text-brand-600 dark:text-brand-400 font-bold">${allowedList.length ? allowedList.length + ' مواد محددة' : 'كل المواد متاحة'}</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${levelSubjects.map(subj => {
+                  const checked = allowedList.includes(subj);
+                  return `<label class="cursor-pointer inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] font-semibold ${checked ? 'border-brand-500 bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-brand-300' : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'}">
+                    <input type="checkbox" data-student-subj="${i}" value="${subj}" ${checked ? 'checked' : ''} class="accent-brand-600 w-3 h-3" />
+                    <span>${subj}</span>
+                  </label>`;
+                }).join('')}
+              </div>
+            </div>
+          </div>`;
+        }).join('');
 
         grid.querySelectorAll('[data-select-student]').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -1426,9 +1455,63 @@
             navigate('learn');
           });
         });
+
+        grid.querySelectorAll('[data-copy-student-link]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-copy-student-link'));
+            const url = `${window.location.origin}/#/learn?student=${idx}`;
+            if (navigator.clipboard) navigator.clipboard.writeText(url).catch(() => {});
+            showToast('تم نسخ رابط الطالب المباشر');
+          });
+        });
+
+        grid.querySelectorAll('[data-student-subj]').forEach(cb => {
+          cb.addEventListener('change', async () => {
+            const idx = Number(cb.getAttribute('data-student-subj'));
+            const st = state.account.students[idx];
+            if (!st) return;
+            const selected = [...grid.querySelectorAll(`[data-student-subj="${idx}"]:checked`)].map(el => el.value);
+            st.allowed_subjects = selected;
+            safeStorage.set('alkafi_parent_account', JSON.stringify(state.account));
+            renderAccountView();
+            populateFilterOptions();
+            renderLessonsList();
+            const base = (state.apiBaseUrl || '').trim().replace(/\/+$/, '');
+            if (base.startsWith('https://') && st.id) {
+              try {
+                await fetch(`${base}/api/parent/students/${st.id}`, {
+                  method: 'PUT',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    assigned_app_level: st.assigned_app_level,
+                    assigned_grade: st.assigned_grade,
+                    assigned_stream: st.assigned_stream || '',
+                    allowed_subjects: selected
+                  })
+                });
+              } catch {}
+            }
+            showToast(selected.length ? `تم تحديد ${selected.length} مواد لـ ${st.student_name}` : `تم إتاحة جميع المواد لـ ${st.student_name}`);
+          });
+        });
       } else {
         dash.classList.add('hidden');
         auth.classList.remove('hidden');
+      }
+    }
+
+    function showMobileLessonReader(showReader) {
+      const listEl = document.getElementById('lessonsList');
+      const filterBox = document.getElementById('learnFilterBox');
+      const readerCard = document.getElementById('lessonReaderCard');
+      if (window.innerWidth < 1024) {
+        listEl.classList.toggle('hidden', showReader);
+        filterBox.classList.toggle('hidden', showReader);
+        readerCard.classList.toggle('hidden', !showReader);
+      } else {
+        listEl.classList.remove('hidden');
+        filterBox.classList.remove('hidden');
+        readerCard.classList.remove('hidden');
       }
     }
 
@@ -1457,6 +1540,7 @@
           const st = state.account.students[state.activeStudentIdx];
           if (state.activeStage === 'all') state.activeStage = st.assigned_app_level;
         }
+        showMobileLessonReader(false);
         populateFilterOptions();
         setStagePill(state.activeStage);
       }
@@ -1529,10 +1613,10 @@
       const base = (state.apiBaseUrl || '').trim().replace(/\/+$/, '');
       if (!base.startsWith('https://')) return;
       try {
-        const res = await fetch(`${base}/api/lessons`);
-        if (!res.ok) throw new Error('API error');
+        const res = await fetch(`${base}/api/lessons?_=${Date.now()}`);
+        if (!res.ok) return;
         const data = await res.json();
-        if (data.ok && Array.isArray(data.lessons) && data.lessons.length > 0) {
+        if (data.ok && Array.isArray(data.lessons)) {
           lessonsData = data.lessons;
           populateFilterOptions();
           renderLessonsList();
@@ -1540,9 +1624,25 @@
       } catch {}
     }
 
+    async function refreshAdminLessonsFromServer() {
+      const base = (state.apiBaseUrl || '').trim().replace(/\/+$/, '');
+      if (!base.startsWith('https://') || !state.adminToken || state.adminDemoMode) return false;
+      const res = await fetch(`${base}/api/admin/lessons?_=${Date.now()}`, {
+        headers: { 'Authorization': `Bearer ${state.adminToken}` }
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (data.ok && Array.isArray(data.lessons)) {
+        lessonsData = data.lessons;
+        return true;
+      }
+      return false;
+    }
+
     function populateFilterOptions() {
       const activeSt = (state.account && state.account.students) ? (state.account.students[state.activeStudentIdx] || state.account.students[0]) : null;
-      const published = lessonsData.filter(l => Number(l.is_published) === 1 && (!activeSt || l.app_level === activeSt.assigned_app_level));
+      const allowedSubj = (activeSt && Array.isArray(activeSt.allowed_subjects) && activeSt.allowed_subjects.length > 0) ? activeSt.allowed_subjects : null;
+      const published = lessonsData.filter(l => Number(l.is_published) === 1 && (!activeSt || l.app_level === activeSt.assigned_app_level) && (!allowedSubj || allowedSubj.includes(l.subject)));
       const subjects = [...new Set(published.map(l => l.subject))];
       const grades = [...new Set(published.map(l => l.stream ? `${l.grade} (${l.stream})` : l.grade))];
 
@@ -1566,8 +1666,10 @@
       const q = document.getElementById('searchInput').value.trim().toLowerCase();
 
       const activeSt = (state.account && state.account.students) ? state.account.students[state.activeStudentIdx] : null;
+      const allowedSubj = (activeSt && Array.isArray(activeSt.allowed_subjects) && activeSt.allowed_subjects.length > 0) ? activeSt.allowed_subjects : null;
       const filtered = lessonsData.filter(l => {
         if (Number(l.is_published) !== 1) return false;
+        if (allowedSubj && !allowedSubj.includes(l.subject)) return false;
         if (stage === 'saved') {
           if (!state.progress.bookmarks.includes(l.id)) return false;
         } else if (stage !== 'all' && l.app_level !== stage) {
@@ -1606,15 +1708,15 @@
         const done = state.progress.completed.includes(l.id);
         const title = state.lang === 'fr' && l.title_fr ? l.title_fr : l.title;
         return `
-          <button type="button" data-lesson-id="${l.id}" class="lesson-item w-full text-start card-surface rounded-2xl p-3.5 flex items-center gap-3 transition-all hover:border-brand-500 ${active ? 'ring-2 ring-brand-500 border-brand-500' : ''}">
+          <button type="button" data-lesson-id="${l.id}" class="lesson-item w-full text-start card-surface rounded-2xl p-3.5 flex items-center gap-3 overflow-hidden transition-all hover:border-brand-500 ${active ? 'ring-2 ring-brand-500 border-brand-500' : ''}">
             <div class="w-10 h-10 rounded-xl ${done ? 'bg-brand-600 text-white' : 'bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-brand-400'} flex items-center justify-center font-extrabold text-base shrink-0">${done ? '✓' : (l.badge_char || 'ك')}</div>
             <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400">
+              <div class="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400 truncate">
                 <span>${l.subject}</span>
                 <span>•</span>
                 <span>${l.grade}${l.stream ? ' - ' + l.stream : ''}</span>
               </div>
-              <div class="font-bold text-xs sm:text-sm truncate mt-0.5">${title}</div>
+              <div class="font-bold text-xs sm:text-sm leading-snug mt-0.5 break-words">${title}</div>
             </div>
           </button>
         `;
@@ -1623,9 +1725,7 @@
       listEl.querySelectorAll('.lesson-item').forEach(btn => {
         btn.addEventListener('click', () => {
           openLesson(Number(btn.getAttribute('data-lesson-id')));
-          if (window.innerWidth < 1024) {
-            document.getElementById('lessonReaderCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }
+          showMobileLessonReader(true);
         });
       });
     }
@@ -1649,7 +1749,22 @@
       document.getElementById('completeLessonLabel').textContent = isCompleted ? 'مكتمل' : 'إتمام';
     }
 
-    function openLesson(id) {
+    function sanitizeLessonHtml(html) {
+      if (!html) return '';
+      const tpl = document.createElement('template');
+      tpl.innerHTML = html;
+      tpl.content.querySelectorAll('script, iframe, object, embed, link, style').forEach(el => el.remove());
+      tpl.content.querySelectorAll('*').forEach(el => {
+        for (const attr of [...el.attributes]) {
+          if (/^on/i.test(attr.name) || (attr.name === 'href' && /^\s*javascript:/i.test(attr.value))) {
+            el.removeAttribute(attr.name);
+          }
+        }
+      });
+      return tpl.innerHTML;
+    }
+
+    async function openLesson(id) {
       const lesson = lessonsData.find(l => l.id === id);
       if (!lesson) return;
       state.activeLessonId = id;
@@ -1667,6 +1782,7 @@
       document.getElementById('rGradeBadge').textContent = lesson.stream ? `${lesson.grade} (${lesson.stream})` : lesson.grade;
       document.getElementById('rWeekBadge').textContent = lesson.week_label || '';
       document.getElementById('rTitle').textContent = state.lang === 'fr' && lesson.title_fr ? lesson.title_fr : lesson.title;
+
       const ytId = extractYoutubeId(lesson.youtube_url || '');
       const vBox = document.getElementById('rVideoBox');
       const vFrame = document.getElementById('rVideoFrame');
@@ -1688,7 +1804,7 @@
         dBox.classList.add('hidden');
       }
 
-      document.getElementById('rHtmlBody').innerHTML = state.lang === 'fr' && lesson.html_body_fr ? lesson.html_body_fr : lesson.html_body;
+      document.getElementById('rHtmlBody').innerHTML = sanitizeLessonHtml(state.lang === 'fr' && lesson.html_body_fr ? lesson.html_body_fr : lesson.html_body);
       document.getElementById('rHtmlBody').style.fontSize = `${state.fontSize}px`;
       updateLessonActionButtons(id);
 
@@ -1705,6 +1821,7 @@
 
       resizeAndInitCanvas();
       renderQuizForLesson(id);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function resizeAndInitCanvas() {
@@ -1955,7 +2072,7 @@
       document.getElementById('kpiPublished').textContent = pubCount;
       document.getElementById('kpiDrafts').textContent = lessonsData.length - pubCount;
       document.getElementById('kpiMedia').textContent = mediaCount;
-      document.getElementById('adminStatusLine').textContent = 'متصل بقاعدة البيانات المركزية';
+      document.getElementById('adminStatusLine').textContent = state.adminDemoMode ? 'وضع المعاينة التجريبية (محلي)' : 'متصل بالخادم السحابي (D1)';
 
       const stFilter = document.getElementById('adminStageFilter').value;
       const qAdmin = document.getElementById('adminSearchInput').value.trim().toLowerCase();
@@ -1967,13 +2084,13 @@
 
       const list = document.getElementById('adminLessonsList');
       list.innerHTML = filteredAdmin.map(l => `
-        <div class="card-surface rounded-2xl p-4 space-y-3">
+        <div class="card-surface rounded-2xl p-4 space-y-3 overflow-hidden">
           <div class="flex items-start justify-between gap-2">
-            <div>
-              <div class="text-[11px] font-bold text-brand-600 dark:text-brand-400">${l.app_level} • ${l.grade} • ${l.subject}</div>
-              <div class="font-bold text-sm mt-0.5">${l.title}</div>
+            <div class="min-w-0 flex-1">
+              <div class="text-[11px] font-bold text-brand-600 dark:text-brand-400 truncate">${l.app_level} • ${l.grade} • ${l.subject}</div>
+              <div class="font-bold text-sm mt-0.5 leading-snug break-words">${l.title}</div>
             </div>
-            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${Number(l.is_published) === 1 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'}">
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 ${Number(l.is_published) === 1 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'}">
               ${Number(l.is_published) === 1 ? 'منشور' : 'مخفي'}
             </span>
           </div>
@@ -2003,16 +2120,19 @@
       const l = lessonsData.find(x => x.id === id);
       if (!l) return;
       const next = Number(l.is_published) === 1 ? 0 : 1;
-      l.is_published = next;
       const base = (state.apiBaseUrl || '').trim().replace(/\/+$/, '');
-      if (base.startsWith('https://') && state.adminToken) {
+      if (base.startsWith('https://') && state.adminToken && !state.adminDemoMode) {
         try {
-          await fetch(`${base}/api/admin/lessons/${id}/publish`, {
+          const r = await fetch(`${base}/api/admin/lessons/${id}/publish`, {
             method: 'PATCH',
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${state.adminToken}` },
             body: JSON.stringify({ is_published: next })
           });
-        } catch {}
+          if (!r.ok) { showToast(`تعذر التحديث (${r.status})`); return; }
+          await refreshAdminLessonsFromServer();
+        } catch { showToast('تعذر الاتصال بالخادم'); return; }
+      } else {
+        l.is_published = next;
       }
       renderAdminView();
       showToast(next === 1 ? 'تم نشر الدرس فوراً' : 'تم إخفاء الدرس');
@@ -2093,15 +2213,18 @@
     }
 
     async function deleteLesson(id) {
-      lessonsData = lessonsData.filter(x => x.id !== id);
       const base = (state.apiBaseUrl || '').trim().replace(/\/+$/, '');
-      if (base.startsWith('https://') && state.adminToken) {
+      if (base.startsWith('https://') && state.adminToken && !state.adminDemoMode) {
         try {
-          await fetch(`${base}/api/admin/lessons/${id}`, {
+          const r = await fetch(`${base}/api/admin/lessons/${id}`, {
             method: 'DELETE',
             headers: { 'Authorization': `Bearer ${state.adminToken}` }
           });
-        } catch {}
+          if (!r.ok) { showToast(`تعذر الحذف (${r.status})`); return; }
+          await refreshAdminLessonsFromServer();
+        } catch { showToast('تعذر الاتصال بالخادم'); return; }
+      } else {
+        lessonsData = lessonsData.filter(x => x.id !== id);
       }
       renderAdminView();
       showToast('تم حذف الدرس');
@@ -2118,7 +2241,7 @@
       setupCanvasEvents();
       syncFromLiveApiIfConfigured();
 
-      if ('serviceWorker' in navigator && location.hostname.endsWith('pages.dev')) {
+      if ('serviceWorker' in navigator && (location.hostname.endsWith('pages.dev') || location.hostname === 'elkafi.app')) {
         navigator.serviceWorker.register('/sw.js').catch(() => {});
       }
 
@@ -2138,7 +2261,6 @@
       document.getElementById('logoBtn').addEventListener('click', () => navigate('home'));
       document.getElementById('heroStartBtn').addEventListener('click', () => navigate('learn'));
       document.getElementById('heroWizardBtn').addEventListener('click', () => { state.addingStudentMode = true; setWizardStep(1); navigate('account'); });
-      document.getElementById('heroCardStartBtn').addEventListener('click', () => { state.addingStudentMode = true; setWizardStep(1); navigate('account'); });
       document.getElementById('headerAccountBtn').addEventListener('click', () => { state.addingStudentMode = false; navigate('account'); });
       document.getElementById('reassessBtn').addEventListener('click', () => { state.addingStudentMode = true; setWizardStep(3); navigate('account'); });
       document.getElementById('barAddStudentBtn').addEventListener('click', () => { state.addingStudentMode = true; setWizardStep(2); navigate('account'); });
@@ -2152,6 +2274,10 @@
         showToast('تم تسجيل الخروج');
       });
 
+      document.getElementById('mobileBackToListBtn').addEventListener('click', () => {
+        showMobileLessonReader(false);
+      });
+
       document.getElementById('studentSwitcher').addEventListener('change', (e) => {
         state.activeStudentIdx = Number(e.target.value);
         const st = state.account.students[state.activeStudentIdx];
@@ -2159,6 +2285,7 @@
           state.activeLessonId = null;
           document.getElementById('readerContent').classList.add('hidden');
           document.getElementById('readerEmpty').classList.remove('hidden');
+          showMobileLessonReader(false);
           renderAccountBar();
           populateFilterOptions();
           setStagePill(st.assigned_app_level);
@@ -2187,7 +2314,6 @@
         btn.addEventListener('click', () => renderLegalTab(btn.getAttribute('data-legal-tab')));
       });
 
-      // Mauritanian Phone Carrier Detector & Password Strength
       document.getElementById('regPhone').addEventListener('input', (e) => {
         const val = e.target.value.replace(/\D/g, '');
         e.target.value = val;
@@ -2334,7 +2460,6 @@
         }
       });
 
-      // Bookmarks, Completion & Pomodoro Timer
       document.getElementById('bookmarkLessonBtn').addEventListener('click', () => {
         const id = state.activeLessonId;
         if (!id) return;
@@ -2418,12 +2543,23 @@
           const parsed = JSON.parse(txt);
           return Array.isArray(parsed) ? parsed : [parsed];
         }
-        // Simple CSV parser (header: app_level,grade,stream,subject,week_label,title,title_fr,html_body,youtube_url)
+        const parseCsvRow = (row) => {
+          const res = []; let cur = '', inQ = false;
+          for (let i = 0; i < row.length; i++) {
+            const ch = row[i];
+            if (ch === '"' && row[i + 1] === '"') { cur += '"'; i++; }
+            else if (ch === '"') { inQ = !inQ; }
+            else if (ch === ',' && !inQ) { res.push(cur.trim()); cur = ''; }
+            else { cur += ch; }
+          }
+          res.push(cur.trim());
+          return res;
+        };
         const lines = txt.split(/\r?\n/).filter(l => l.trim());
         if (lines.length < 2) return [];
-        const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
+        const headers = parseCsvRow(lines[0]);
         return lines.slice(1).map(line => {
-          const cols = line.split(',').map(c => c.trim().replace(/^"|"$/g, ''));
+          const cols = parseCsvRow(line);
           const obj = {};
           headers.forEach((h, i) => { obj[h] = cols[i] || ''; });
           return obj;
@@ -2439,12 +2575,10 @@
       });
       document.getElementById('bulkSampleBtn').addEventListener('click', () => {
         const sample = [
-          { app_level: 'primary', grade: '2AF', subject: 'اللغة العربية', week_label: 'الأسبوع 2', title: 'حرف الباء والتاء', html_body: '<p>أمثلة: بيت، تمر، باب.</p>', youtube_url: '', is_published: 1 },
-          { app_level: 'college', grade: '3AS', subject: 'الفيزياء', week_label: 'الأسبوع 4', title: 'قانون أوم في الدوائر الكهربائية', html_body: '<p>U = R × I</p>', youtube_url: '', is_published: 1 },
-          { app_level: 'lycee', grade: '7ème', stream: 'Bac SN', subject: 'العلوم الطبيعية', week_label: 'الأسبوع 6', title: 'الانقسام الخلوي والوراثة', html_body: '<p>مراحل الانقسام الخيطي المتساوي.</p>', youtube_url: '', is_published: 1 }
+          { app_level: 'primary', grade: '2AF', subject: 'اللغة العربية', week_label: 'الأسبوع 2', title: 'حرف الباء والتاء', html_body: '<p>أمثلة: بيت، تمر، باب.</p>', youtube_url: '', is_published: 1 }
         ];
         document.getElementById('bulkTextInput').value = JSON.stringify(sample, null, 2);
-        document.getElementById('bulkCountBadge').textContent = '3 دروس جاهزة';
+        document.getElementById('bulkCountBadge').textContent = '1 درس جاهز';
       });
       document.getElementById('bulkFileInput').addEventListener('change', (e) => {
         const file = e.target.files[0];
@@ -2469,6 +2603,7 @@
           document.getElementById('bulkCountBadge').textContent = 'تحقق من صيغة JSON/CSV';
         }
       });
+
       document.getElementById('adminBulkForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         let items = [];
@@ -2479,8 +2614,7 @@
           return;
         }
         const autoPub = document.getElementById('bulkAutoPublish').checked ? 1 : 0;
-        const valid = items.filter(x => x.app_level && x.grade && x.subject && x.title && x.html_body).map((x, idx) => ({
-          id: Date.now() + idx,
+        const valid = items.filter(x => x.app_level && x.grade && x.subject && x.title && x.html_body).map((x) => ({
           app_level: x.app_level,
           grade: x.grade,
           stream: x.stream || '',
@@ -2500,25 +2634,42 @@
           showToast('لم يتم العثور على دروس صالحة');
           return;
         }
+
         const base = (state.apiBaseUrl || '').trim().replace(/\/+$/, '');
-        if (base.startsWith('https://') && state.adminToken) {
+        if (base.startsWith('https://') && state.adminToken && !state.adminDemoMode) {
+          const btn = document.getElementById('bulkSubmitBtn');
+          btn.disabled = true;
+          btn.textContent = 'جاري الرفع...';
           try {
             const res = await fetch(`${base}/api/admin/lessons/bulk`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${state.adminToken}` },
               body: JSON.stringify({ lessons: valid })
             });
-            if (res.status === 401) {
-              showToast('رمز الدخول غير صحيح للرفع للخادم');
+            const data = await res.json();
+            if (!res.ok) {
+              showToast(res.status === 401 ? 'رمز الدخول غير صحيح للرفع للخادم' : (data.error || `خطأ من الخادم (${res.status})`));
+              btn.disabled = false;
+              btn.textContent = 'استيراد وحفظ الكل';
               return;
             }
-          } catch {}
+            await refreshAdminLessonsFromServer();
+            btn.disabled = false;
+            btn.textContent = 'استيراد وحفظ الكل';
+          } catch {
+            showToast('فشل الاتصال بالخادم أثناء الرفع');
+            btn.disabled = false;
+            btn.textContent = 'استيراد وحفظ الكل';
+            return;
+          }
+        } else {
+          lessonsData = [...valid.map((v, i) => ({ id: Date.now() + i, ...v })), ...lessonsData];
         }
-        lessonsData = [...valid, ...lessonsData];
+
         document.getElementById('adminBulkForm').classList.add('hidden');
         document.getElementById('bulkTextInput').value = '';
         renderAdminView();
-        showToast(`تمت إضافة ${valid.length} درساً دفعة واحدة`);
+        showToast(`تم حفظ ${valid.length} درساً في قاعدة البيانات بنجاح`);
       });
 
       document.querySelectorAll('[data-admin-tab]').forEach(tab => {
@@ -2539,30 +2690,22 @@
           if (t === 'users') {
             const box = document.getElementById('adminUsersList');
             let users = [];
-            if (base.startsWith('https://') && state.adminToken) {
+            if (base.startsWith('https://') && state.adminToken && !state.adminDemoMode) {
               try {
                 const r = await fetch(`${base}/api/admin/users`, { headers: { 'Authorization': `Bearer ${state.adminToken}` } });
                 const d = await r.json();
-                if (r.status === 401) {
-                  box.innerHTML = '<div class="card-surface rounded-2xl p-4 text-xs text-rose-600 font-bold">رمز الدخول غير صحيح أو انتهت الجلسة.</div>';
-                  return;
-                }
+                if (r.status === 401) { box.innerHTML = '<div class="card-surface rounded-2xl p-4 text-xs text-rose-600 font-bold">رمز الدخول غير صحيح.</div>'; return; }
                 if (d.ok && Array.isArray(d.users)) users = d.users;
               } catch {}
+            } else if (state.account) {
+              users = [{ id: 1, parent_name: state.account.parent_name, phone: state.account.phone, students: state.account.students || [] }];
             }
-            if (users.length === 0 && state.account) {
-              users = [{ id: 1, parent_name: state.account.parent_name, phone: state.account.phone, created_at: 'محلي', students: state.account.students || [] }];
-            }
-            if (users.length === 0) {
-              box.innerHTML = '<div class="card-surface rounded-2xl p-4 text-xs text-slate-500">لا يوجد مستخدمون مسجلون حالياً.</div>';
-            } else {
-              box.innerHTML = users.map(u => `
+            box.innerHTML = users.length === 0
+              ? '<div class="card-surface rounded-2xl p-4 text-xs text-slate-500">لا يوجد مستخدمون مسجلون حالياً.</div>'
+              : users.map(u => `
                 <div class="card-surface rounded-2xl p-4 space-y-2.5">
                   <div class="flex items-start justify-between gap-2">
-                    <div>
-                      <div class="font-extrabold text-sm">${u.parent_name}</div>
-                      <div class="text-xs text-slate-500" dir="ltr">${u.phone}</div>
-                    </div>
+                    <div><div class="font-extrabold text-sm">${u.parent_name}</div><div class="text-xs text-slate-500" dir="ltr">${u.phone}</div></div>
                     <span class="px-2 py-0.5 rounded-full bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-brand-400 text-[11px] font-bold">${(u.students || []).length} طالب</span>
                   </div>
                   <div class="space-y-1">
@@ -2570,11 +2713,10 @@
                   </div>
                 </div>
               `).join('');
-            }
           } else if (t === 'subs') {
             const box = document.getElementById('adminSubsList');
-            box.innerHTML = '<div class="card-surface rounded-2xl p-4 text-xs text-slate-500">لا توجد طلبات اشتراك (بنكيلي / السداد / مصرفي / كليك) حالياً.</div>';
-            if (base.startsWith('https://') && state.adminToken) {
+            box.innerHTML = '<div class="card-surface rounded-2xl p-4 text-xs text-slate-500">لا توجد طلبات اشتراك حالياً.</div>';
+            if (base.startsWith('https://') && state.adminToken && !state.adminDemoMode) {
               try {
                 const r = await fetch(`${base}/api/admin/subscriptions`, { headers: { 'Authorization': `Bearer ${state.adminToken}` } });
                 const d = await r.json();
@@ -2586,34 +2728,24 @@
           } else if (t === 'deletions') {
             const box = document.getElementById('adminDeletionsList');
             let reqs = [];
-            if (base.startsWith('https://') && state.adminToken) {
+            if (base.startsWith('https://') && state.adminToken && !state.adminDemoMode) {
               try {
                 const r = await fetch(`${base}/api/admin/deletion-requests`, { headers: { 'Authorization': `Bearer ${state.adminToken}` } });
-                if (r.status === 401) {
-                  box.innerHTML = '<div class="card-surface rounded-2xl p-4 text-xs text-rose-600 font-bold">رمز الدخول غير صحيح للوصول إلى الخادم.</div>';
-                  return;
-                }
+                if (r.status === 401) { box.innerHTML = '<div class="card-surface rounded-2xl p-4 text-xs text-rose-600 font-bold">رمز الدخول غير صحيح.</div>'; return; }
                 const d = await r.json();
                 if (d.ok && Array.isArray(d.requests)) reqs = d.requests;
               } catch {}
-            }
-            try {
-              const localReqs = JSON.parse(safeStorage.get('alkafi_local_deletions', '[]'));
-              if (reqs.length === 0 && localReqs.length > 0) reqs = localReqs;
-            } catch {}
-            if (reqs.length === 0) {
-              box.innerHTML = '<div class="card-surface rounded-2xl p-4 text-xs text-slate-500">لا توجد طلبات حذف حسابات حالياً.</div>';
             } else {
-              box.innerHTML = reqs.map(req => `
+              try { reqs = JSON.parse(safeStorage.get('alkafi_local_deletions', '[]')); } catch {}
+            }
+            box.innerHTML = reqs.length === 0
+              ? '<div class="card-surface rounded-2xl p-4 text-xs text-slate-500">لا توجد طلبات حذف حسابات حالياً.</div>'
+              : reqs.map(req => `
                 <div class="card-surface rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <div>
-                    <div class="font-extrabold text-sm">${req.identifier}</div>
-                    <div class="text-slate-500 mt-0.5">التطبيق: ${req.app_level} • ${req.reason || 'بدون سبب'}</div>
-                  </div>
+                  <div><div class="font-extrabold text-sm">${req.identifier}</div><div class="text-slate-500 mt-0.5">التطبيق: ${req.app_level} • ${req.reason || 'بدون سبب'}</div></div>
                   <span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 font-bold">${req.status || 'pending'}</span>
                 </div>
               `).join('');
-            }
           }
         });
       });
@@ -2632,19 +2764,19 @@
         const correct_index = Number(document.getElementById('qCorrectIdx').value);
         const explanation_ar = document.getElementById('qExpAr').value.trim();
 
-        if (!quizzesByLesson[lesson_id]) quizzesByLesson[lesson_id] = [];
-        quizzesByLesson[lesson_id].push({ id: Date.now(), question_ar, question_fr, options, correct_index, explanation_ar, explanation_fr: explanation_ar });
-
         const base = (state.apiBaseUrl || '').trim().replace(/\/+$/, '');
-        if (base.startsWith('https://') && state.adminToken) {
+        if (base.startsWith('https://') && state.adminToken && !state.adminDemoMode) {
           try {
-            await fetch(`${base}/api/admin/quizzes`, {
+            const res = await fetch(`${base}/api/admin/quizzes`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${state.adminToken}` },
               body: JSON.stringify({ lesson_id, app_level, question_ar, question_fr, options_json: options, correct_index, explanation_ar })
             });
-          } catch {}
+            if (!res.ok) { showToast(`تعذر حفظ السؤال (${res.status})`); return; }
+          } catch { showToast('تعذر الاتصال بالخادم'); return; }
         }
+        if (!quizzesByLesson[lesson_id]) quizzesByLesson[lesson_id] = [];
+        quizzesByLesson[lesson_id].push({ id: Date.now(), question_ar, question_fr, options, correct_index, explanation_ar, explanation_fr: explanation_ar });
         e.target.reset();
         document.getElementById('adminQuizForm').classList.add('hidden');
         showToast('تمت إضافة سؤال الاختبار بنجاح');
@@ -2674,33 +2806,46 @@
         if (!token) { showToast('أدخل رمز الدخول'); return; }
         state.apiBaseUrl = apiUrl;
         state.adminToken = token;
+        state.adminDemoMode = false;
         safeStorage.set('alkafi_api_url', apiUrl);
         safeStorage.set('alkafi_admin_token', token);
         if (apiUrl.startsWith('https://')) {
           try {
-            const res = await fetch(`${apiUrl.replace(/\/+$/, '')}/api/admin/lessons`, {
+            const res = await fetch(`${apiUrl.replace(/\/+$/, '')}/api/admin/lessons?_=${Date.now()}`, {
               headers: { 'Authorization': `Bearer ${token}` }
             });
             const data = await res.json();
+            if (res.status === 401) {
+              showToast('رمز الدخول (ADMIN_TOKEN) غير صحيح');
+              return;
+            }
             if (res.ok && data.ok) {
               lessonsData = data.lessons;
               state.adminLoggedIn = true;
               renderAdminView();
-              showToast('تم الاتصال بالخادم');
+              showToast('تم الاتصال بقاعدة البيانات بنجاح');
               return;
             }
-          } catch {}
+            showToast(data.error || `تعذر الدخول (${res.status})`);
+            return;
+          } catch {
+            showToast('تعذر الاتصال بالخادم، تحقق من الرابط');
+            return;
+          }
         }
         state.adminLoggedIn = true;
         renderAdminView();
       });
 
       document.getElementById('adminDemoBtn').addEventListener('click', () => {
+        state.adminDemoMode = true;
         state.adminLoggedIn = true;
         renderAdminView();
+        showToast('وضع المعاينة التجريبية (محلي)');
       });
       document.getElementById('adminLogoutBtn').addEventListener('click', () => {
         state.adminLoggedIn = false;
+        state.adminDemoMode = false;
         renderAdminView();
       });
       document.getElementById('adminNewLessonBtn').addEventListener('click', () => {
@@ -2734,22 +2879,32 @@
           interactive_json: '{"mode":"trace","guideChar":"ك"}',
           is_published: document.getElementById('fPublished').checked ? 1 : 0
         };
-        if (editId) {
-          const idx = lessonsData.findIndex(x => x.id === Number(editId));
-          if (idx !== -1) lessonsData[idx] = { ...lessonsData[idx], ...payload };
-        } else {
-          const nextId = Math.max(0, ...lessonsData.map(x => x.id)) + 1;
-          lessonsData.unshift({ id: nextId, ...payload });
-        }
         const base = (state.apiBaseUrl || '').trim().replace(/\/+$/, '');
-        if (base.startsWith('https://') && state.adminToken) {
+        if (base.startsWith('https://') && state.adminToken && !state.adminDemoMode) {
           try {
-            await fetch(`${base}/api/admin/lessons${editId ? '/' + editId : ''}`, {
+            const res = await fetch(`${base}/api/admin/lessons${editId ? '/' + editId : ''}`, {
               method: editId ? 'PUT' : 'POST',
               headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${state.adminToken}` },
               body: JSON.stringify(payload)
             });
-          } catch {}
+            const data = await res.json();
+            if (!res.ok) {
+              showToast(res.status === 401 ? 'رمز الدخول غير صحيح' : (data.error || `خطأ (${res.status})`));
+              return;
+            }
+            await refreshAdminLessonsFromServer();
+          } catch {
+            showToast('فشل الاتصال بالخادم أثناء الحفظ');
+            return;
+          }
+        } else {
+          if (editId) {
+            const idx = lessonsData.findIndex(x => x.id === Number(editId));
+            if (idx !== -1) lessonsData[idx] = { ...lessonsData[idx], ...payload };
+          } else {
+            const nextId = Math.max(0, ...lessonsData.map(x => x.id)) + 1;
+            lessonsData.unshift({ id: nextId, ...payload });
+          }
         }
         document.getElementById('adminLessonForm').classList.add('hidden');
         renderAdminView();
@@ -2757,11 +2912,177 @@
       });
 
       window.addEventListener('resize', () => {
-        if (state.activeLessonId && state.route === 'learn') resizeAndInitCanvas();
+        if (state.route === 'learn') {
+          showMobileLessonReader(Boolean(state.activeLessonId && window.innerWidth < 1024));
+          if (state.activeLessonId) resizeAndInitCanvas();
+        }
       });
 
-      const isAdminPath = window.location.hash === '#/admin' || window.location.pathname.endsWith('/admin');
-      navigate(isAdminPath ? 'admin' : 'home');
+      // Standalone Parent Portal Link Copy Buttons
+      const copyParentUrl = () => {
+        const url = `${window.location.origin}/#/parent`;
+        if (navigator.clipboard) navigator.clipboard.writeText(url).catch(() => {});
+        showToast('تم نسخ رابط بوابة ولي الأمر: ' + url);
+      };
+      const copyDashBtn = document.getElementById('copyParentPortalLinkBtn');
+      if (copyDashBtn) copyDashBtn.addEventListener('click', copyParentUrl);
+      const copyAuthBtn = document.getElementById('copyStandaloneParentUrlBtn');
+      if (copyAuthBtn) copyAuthBtn.addEventListener('click', copyParentUrl);
+
+      // Telegram Bot Login UI
+      const tgBtn = document.getElementById('tgLoginBtn');
+      const tgHelp = document.getElementById('tgBotHelpBox');
+      const tgUserIn = document.getElementById('tgBotUsernameInput');
+      const tgOpenLink = document.getElementById('tgBotOpenLink');
+      if (tgUserIn && tgOpenLink) {
+        const savedBot = safeStorage.get('alkafi_tg_bot', 'alkafi_mauritanian_bot');
+        tgUserIn.value = savedBot;
+        tgOpenLink.href = `https://t.me/${savedBot.replace(/^@/, '')}?start=login`;
+        tgUserIn.addEventListener('input', () => {
+          const clean = tgUserIn.value.trim().replace(/^@/, '') || 'alkafi_mauritanian_bot';
+          safeStorage.set('alkafi_tg_bot', clean);
+          tgOpenLink.href = `https://t.me/${clean}?start=login`;
+        });
+      }
+      if (tgBtn && tgHelp) {
+        tgBtn.addEventListener('click', () => {
+          tgHelp.classList.toggle('hidden');
+        });
+      }
+
+      // Google Sign-In UI & Token Exchange
+      const gBtn = document.getElementById('googleLoginBtn');
+      const gBox = document.getElementById('googleSetupBox');
+      const gCidIn = document.getElementById('googleClientIdInput');
+      const gSaveBtn = document.getElementById('saveGoogleClientIdBtn');
+      const gDemoBtn = document.getElementById('demoGoogleLoginBtn');
+      if (gCidIn) gCidIn.value = safeStorage.get('alkafi_google_cid', '');
+
+      async function handleGoogleCredential(response) {
+        const base = (state.apiBaseUrl || '').trim().replace(/\/+$/, '');
+        if (!base.startsWith('https://')) { showToast('يرجى ضبط رابط الخادم'); return; }
+        try {
+          const res = await fetch(`${base}/api/auth/google`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ credential: response.credential })
+          });
+          const data = await res.json();
+          if (res.ok && data.ok) {
+            state.account = { ...data.parent, students: data.students || [] };
+            state.activeStudentIdx = 0;
+            state.addingStudentMode = false;
+            safeStorage.set('alkafi_parent_account', JSON.stringify(state.account));
+            renderAccountBar();
+            renderAccountView();
+            showToast('تم تسجيل الدخول بحساب Google بنجاح');
+          } else {
+            showToast(data.error || 'تعذر التحقق من حساب Google');
+          }
+        } catch {
+          showToast('فشل الاتصال بالخادم أثناء الدخول عبر Google');
+        }
+      }
+
+      if (gBtn) {
+        gBtn.addEventListener('click', () => {
+          const cid = (safeStorage.get('alkafi_google_cid', '') || '').trim();
+          if (cid && window.google && window.google.accounts && window.google.accounts.id) {
+            window.google.accounts.id.initialize({ client_id: cid, callback: handleGoogleCredential });
+            window.google.accounts.id.prompt();
+          } else if (gBox) {
+            gBox.classList.toggle('hidden');
+          }
+        });
+      }
+      if (gSaveBtn && gCidIn) {
+        gSaveBtn.addEventListener('click', () => {
+          const val = gCidIn.value.trim();
+          if (!val) { showToast('أدخل Google Client ID'); return; }
+          safeStorage.set('alkafi_google_cid', val);
+          gBox.classList.add('hidden');
+          showToast('تم حفظ معرف Google — اضغط الدخول بحساب Google الآن');
+        });
+      }
+      if (gDemoBtn) {
+        gDemoBtn.addEventListener('click', () => {
+          state.account = {
+            parent_name: 'ولي أمر (Google)',
+            phone: 'google:demo',
+            region: 'نواكشوط',
+            students: [{ id: 0, student_name: 'أحمد', age: 10, assigned_app_level: 'primary', assigned_grade: '4AF', assigned_stream: '', allowed_subjects: [] }]
+          };
+          state.activeStudentIdx = 0;
+          state.addingStudentMode = false;
+          safeStorage.set('alkafi_parent_account', JSON.stringify(state.account));
+          renderAccountBar();
+          renderAccountView();
+          showToast('تم تفعيل الدخول التجريبي عبر Google');
+        });
+      }
+
+      // Hash & URL Routing (#/admin, #/parent, #/learn?student=..., ?tg_token=...)
+      async function redeemTelegramTokenIfPresent() {
+        const hashParts = (window.location.hash || '').split('?');
+        const hashParams = new URLSearchParams(hashParts[1] || '');
+        const searchParams = new URLSearchParams(window.location.search || '');
+        const tgToken = hashParams.get('tg_token') || searchParams.get('tg_token');
+        if (!tgToken) return false;
+        const base = (state.apiBaseUrl || '').trim().replace(/\/+$/, '');
+        if (!base.startsWith('https://')) return false;
+        try {
+          const res = await fetch(`${base}/api/auth/telegram-token`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token: tgToken })
+          });
+          const data = await res.json();
+          if (res.ok && data.ok) {
+            state.account = { ...data.parent, students: data.students || [] };
+            state.activeStudentIdx = 0;
+            state.addingStudentMode = false;
+            safeStorage.set('alkafi_parent_account', JSON.stringify(state.account));
+            renderAccountBar();
+            showToast('تم تسجيل الدخول عبر تيليجرام بنجاح');
+            window.history.replaceState({}, '', `${window.location.pathname}#/parent`);
+            return true;
+          } else {
+            showToast(data.error || 'انتهت صلاحية رابط تيليجرام');
+          }
+        } catch {
+          showToast('تعذر التحقق من رابط تيليجرام');
+        }
+        return false;
+      }
+
+      const hash = window.location.hash || '';
+      const path = window.location.pathname || '';
+      const hashParts = hash.split('?');
+      const hashParams = new URLSearchParams(hashParts[1] || '');
+      const studentParam = hashParams.get('student');
+      if (studentParam !== null && state.account && Array.isArray(state.account.students) && state.account.students[Number(studentParam)]) {
+        state.activeStudentIdx = Number(studentParam);
+        renderAccountBar();
+      }
+
+      redeemTelegramTokenIfPresent().then((loggedViaTg) => {
+        if (loggedViaTg || hash.startsWith('#/parent') || path.endsWith('/parent')) {
+          navigate('account');
+        } else if (hash.startsWith('#/admin') || path.endsWith('/admin')) {
+          navigate('admin');
+        } else if (hash.startsWith('#/learn')) {
+          navigate('learn');
+        } else {
+          navigate('home');
+        }
+      });
+
+      window.addEventListener('hashchange', () => {
+        const h = window.location.hash || '';
+        if (h.startsWith('#/parent')) navigate('account');
+        else if (h.startsWith('#/admin')) navigate('admin');
+        else if (h.startsWith('#/learn')) navigate('learn');
+      });
     });
   </script>
 </body>
