@@ -14,6 +14,29 @@ function json(data, status = 200) {
   });
 }
 
+
+async function hashPassword(password) {
+  const enc = new TextEncoder();
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const key = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: 100000, hash: "SHA-256" }, key, 256);
+  const toHex = (buf) => Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  return `pbkdf2$${toHex(salt)}$${toHex(bits)}`;
+}
+
+async function verifyPassword(password, stored) {
+  if (!stored) return false;
+  if (!stored.startsWith("pbkdf2$")) return timingSafeEqual(password, stored);
+  const parts = stored.split("$");
+  if (parts.length !== 3) return false;
+  const salt = new Uint8Array(parts[1].match(/.{2}/g).map(h => parseInt(h, 16)));
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: 100000, hash: "SHA-256" }, key, 256);
+  const computed = Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
+  return timingSafeEqual(computed, parts[2]);
+}
+
 function timingSafeEqual(a, b) {
   if (typeof a !== "string" || typeof b !== "string") return false;
   if (a.length !== b.length) return false;
@@ -34,6 +57,27 @@ function isAdminAuthorized(request, env) {
   const customToken = (request.headers.get("X-Admin-Token") || "").trim();
   const provided = bearerToken || customToken;
   return timingSafeEqual(provided, expected);
+}
+
+
+async function sendTg(env, chatId, text, replyMarkup = null) {
+  if (!env.TELEGRAM_BOT_TOKEN) return;
+  const payload = { chat_id: chatId, text, parse_mode: "HTML" };
+  if (replyMarkup) payload.reply_markup = replyMarkup;
+  await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+}
+
+async function answerCallback(env, callbackId, text = "") {
+  if (!env.TELEGRAM_BOT_TOKEN) return;
+  await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/answerCallbackQuery`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ callback_query_id: callbackId, text })
+  });
 }
 
 export default {
@@ -177,9 +221,10 @@ export default {
           return json({ ok: false, error: "Phone number already registered" }, 409);
         }
 
+        const pwdHash = await hashPassword(password);
         const pInfo = await env.DB.prepare(
           "INSERT INTO parent_accounts (parent_name, phone, password_hash) VALUES (?, ?, ?)"
-        ).bind(parentName, phone, password).run();
+        ).bind(parentName, phone, pwdHash).run();
 
         const parentId = pInfo.meta.last_row_id;
         const sInfo = await env.DB.prepare(
@@ -206,16 +251,170 @@ export default {
         const body = await request.json();
         const phone = (body.phone || "").trim();
         const password = (body.password || "").trim();
-        const parent = await env.DB.prepare(
-          "SELECT id, parent_name, phone FROM parent_accounts WHERE phone = ? AND password_hash = ?"
-        ).bind(phone, password).first();
-        if (!parent) {
+        const row = await env.DB.prepare(
+          "SELECT id, parent_name, phone, password_hash FROM parent_accounts WHERE phone = ?"
+        ).bind(phone).first();
+        if (!row || !(await verifyPassword(password, row.password_hash))) {
           return json({ ok: false, error: "Invalid phone or password" }, 401);
         }
+        const parent = { id: row.id, parent_name: row.parent_name, phone: row.phone };
         const { results: students } = await env.DB.prepare(
           "SELECT * FROM students WHERE parent_id = ? ORDER BY id ASC"
         ).bind(parent.id).all();
         return json({ ok: true, parent, students });
+      }
+
+      // Public: Google Sign-In Verification
+      if (path === "/api/auth/google" && request.method === "POST") {
+        const body = await request.json();
+        const idToken = (body.credential || "").trim();
+        if (!idToken) return json({ ok: false, error: "Missing Google token" }, 400);
+
+        const gRes = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(idToken)}`);
+        if (!gRes.ok) return json({ ok: false, error: "Invalid Google token" }, 401);
+        const gData = await gRes.json();
+        if (env.GOOGLE_CLIENT_ID && gData.aud !== env.GOOGLE_CLIENT_ID) {
+          return json({ ok: false, error: "Token audience mismatch" }, 401);
+        }
+
+        let parent = await env.DB.prepare(
+          "SELECT id, parent_name, phone, email FROM parent_accounts WHERE google_id = ? OR email = ?"
+        ).bind(gData.sub, gData.email || "").first();
+
+        if (!parent) {
+          const info = await env.DB.prepare(
+            "INSERT INTO parent_accounts (parent_name, phone, password_hash, google_id, email) VALUES (?, ?, ?, ?, ?)"
+          ).bind(gData.name || "ولي أمر", `google_${gData.sub.slice(0, 10)}`, "oauth", gData.sub, gData.email || "").run();
+          parent = { id: info.meta.last_row_id, parent_name: gData.name || "ولي أمر", phone: "", email: gData.email || "" };
+        }
+
+        const { results: students } = await env.DB.prepare("SELECT * FROM students WHERE parent_id = ?").bind(parent.id).all();
+        return json({ ok: true, parent, students });
+      }
+
+      // Public: Exchange Telegram Bot Magic Token
+      if (path === "/api/auth/telegram-token" && request.method === "POST") {
+        const body = await request.json();
+        const token = (body.token || "").trim();
+        const row = await env.DB.prepare(
+          "SELECT * FROM auth_tokens WHERE token = ? AND used = 0 AND expires_at > datetime('now')"
+        ).bind(token).first();
+        if (!row) return json({ ok: false, error: "Invalid or expired Telegram token" }, 401);
+
+        await env.DB.prepare("UPDATE auth_tokens SET used = 1 WHERE token = ?").bind(token).run();
+
+        let parent = await env.DB.prepare(
+          "SELECT id, parent_name, phone, telegram_id FROM parent_accounts WHERE telegram_id = ?"
+        ).bind(row.telegram_id).first();
+
+        if (!parent) {
+          const info = await env.DB.prepare(
+            "INSERT INTO parent_accounts (parent_name, phone, password_hash, telegram_id) VALUES (?, ?, ?, ?)"
+          ).bind(row.telegram_name || "ولي أمر", `tg_${row.telegram_id}`, "telegram_oauth", row.telegram_id).run();
+          parent = { id: info.meta.last_row_id, parent_name: row.telegram_name || "ولي أمر", phone: "", telegram_id: row.telegram_id };
+        }
+
+        const { results: students } = await env.DB.prepare("SELECT * FROM students WHERE parent_id = ?").bind(parent.id).all();
+        return json({ ok: true, parent, students });
+      }
+
+      // Public: Parent updates allowed subjects/track for a student
+      const parentStudentMatch = path.match(/^\/api\/parent\/students\/(\d+)$/);
+      if (parentStudentMatch && request.method === "PUT") {
+        const sid = Number(parentStudentMatch[1]);
+        const body = await request.json();
+        await env.DB.prepare(
+          "UPDATE students SET assigned_app_level = COALESCE(?, assigned_app_level), assigned_grade = COALESCE(?, assigned_grade), assigned_stream = COALESCE(?, assigned_stream), allowed_subjects = COALESCE(?, allowed_subjects) WHERE id = ?"
+        ).bind(body.assigned_app_level ?? null, body.assigned_grade ?? null, body.assigned_stream ?? null, body.allowed_subjects ?? null, sid).run();
+        return json({ ok: true, id: sid });
+      }
+
+      // Telegram Bot Webhook (Parent Login + Developer-Only Full Admin Bot)
+      if (path === "/api/telegram/webhook" && request.method === "POST") {
+        const update = await request.json();
+        const msg = update.message;
+        const cb = update.callback_query;
+
+        if (cb) {
+          const chatId = String(cb.message.chat.id);
+          if (String(env.TELEGRAM_ADMIN_ID || "") !== chatId) {
+            await answerCallback(env, cb.id, "غير مصرح");
+            return json({ ok: true });
+          }
+          const data = cb.data || "";
+          if (data === "adm_stats") {
+            const lTot = (await env.DB.prepare("SELECT COUNT(*) as c FROM lessons").first()).c;
+            const lPub = (await env.DB.prepare("SELECT COUNT(*) as c FROM lessons WHERE is_published = 1").first()).c;
+            const pTot = (await env.DB.prepare("SELECT COUNT(*) as c FROM parent_accounts").first()).c;
+            const sTot = (await env.DB.prepare("SELECT COUNT(*) as c FROM students").first()).c;
+            const dTot = (await env.DB.prepare("SELECT COUNT(*) as c FROM deletion_requests").first()).c;
+            await sendTg(env, chatId, `📊 <b>إحصائيات منصة الكافي</b>\n• الدروس: ${lTot} (منشور: ${lPub})\n• أولياء الأمور: ${pTot}\n• الطلاب: ${sTot}\n• طلبات الحذف: ${dTot}`);
+          } else if (data === "adm_lessons") {
+            const { results } = await env.DB.prepare("SELECT id, title, app_level, is_published FROM lessons ORDER BY id DESC LIMIT 10").all();
+            const kb = results.map(l => ([{ text: `${l.is_published ? "🟢" : "⚪"} ${l.title.slice(0, 28)}`, callback_data: `tog_${l.id}_${l.is_published ? 0 : 1}` }]));
+            await sendTg(env, chatId, "📚 <b>آخر 10 دروس (اضغط لتبديل النشر/الإخفاء):</b>", { inline_keyboard: kb });
+          } else if (data.startsWith("tog_")) {
+            const [, lid, next] = data.split("_");
+            await env.DB.prepare("UPDATE lessons SET is_published = ? WHERE id = ?").bind(Number(next), Number(lid)).run();
+            await answerCallback(env, cb.id, Number(next) === 1 ? "تم النشر" : "تم الإخفاء");
+            await sendTg(env, chatId, Number(next) === 1 ? `✅ تم نشر الدرس #${lid}` : `⏸ تم إخفاء الدرس #${lid}`);
+          } else if (data === "adm_users") {
+            const { results } = await env.DB.prepare("SELECT parent_name, phone FROM parent_accounts ORDER BY id DESC LIMIT 15").all();
+            const txt = results.length ? results.map(u => `• ${u.parent_name} (${u.phone})`).join("\n") : "لا يوجد مستخدمون بعد.";
+            await sendTg(env, chatId, `👥 <b>آخر أولياء الأمور:</b>\n${txt}`);
+          } else if (data === "adm_deletions") {
+            const { results } = await env.DB.prepare("SELECT identifier, app_level, reason FROM deletion_requests ORDER BY id DESC LIMIT 10").all();
+            const txt = results.length ? results.map(r => `• ${r.identifier} (${r.app_level})`).join("\n") : "لا توجد طلبات حذف.";
+            await sendTg(env, chatId, `🗑 <b>طلبات حذف الحساب:</b>\n${txt}`);
+          }
+          await answerCallback(env, cb.id);
+          return json({ ok: true });
+        }
+
+        if (msg) {
+          const chatId = String(msg.chat.id);
+          const isDev = Boolean(env.TELEGRAM_ADMIN_ID && String(env.TELEGRAM_ADMIN_ID) === chatId);
+
+          // Developer uploaded a JSON file directly to Telegram -> Auto Bulk Import!
+          if (isDev && msg.document && msg.document.file_name && msg.document.file_name.endsWith(".json")) {
+            const fRes = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/getFile?file_id=${msg.document.file_id}`);
+            const fData = await fRes.json();
+            if (fData.ok) {
+              const rawRes = await fetch(`https://api.telegram.org/file/bot${env.TELEGRAM_BOT_TOKEN}/${fData.result.file_path}`);
+              const items = await rawRes.json();
+              const arr = Array.isArray(items) ? items : [];
+              const stmt = env.DB.prepare("INSERT INTO lessons (app_level, grade, stream, subject, week_label, title, title_fr, badge_char, html_body, html_body_fr, interactive_json, youtube_url, drawing_data, is_published) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+              const batch = arr.filter(x => x.app_level && x.grade && x.subject && x.title && x.html_body).map(x =>
+                stmt.bind(x.app_level, x.grade, x.stream || "", x.subject, x.week_label || "", x.title, x.title_fr || "", x.badge_char || "ك", x.html_body, x.html_body_fr || "", x.interactive_json || "{}", x.youtube_url || "", x.drawing_data || "", x.is_published ? 1 : 1)
+              );
+              if (batch.length) {
+                await env.DB.batch(batch);
+                await sendTg(env, chatId, `✅ تم استيراد ونشر <b>${batch.length} درساً</b> مباشرة إلى قاعدة البيانات!`);
+              }
+            }
+            return json({ ok: true });
+          }
+
+          if (isDev) {
+            await sendTg(env, chatId, "🛠 <b>لوحة المطور — بوت الكافي</b>\nيمكنك إدارة المنصة بالكامل من هنا أو إرسال ملف <code>.json</code> لاستيراد الدروس فوراً:", {
+              inline_keyboard: [
+                [{ text: "📊 الإحصائيات", callback_data: "adm_stats" }, { text: "📚 الدروس", callback_data: "adm_lessons" }],
+                [{ text: "👥 المستخدمون", callback_data: "adm_users" }, { text: "🗑 طلبات الحذف", callback_data: "adm_deletions" }]
+              ]
+            });
+          } else {
+            const token = crypto.randomUUID().replace(/-/g, "");
+            const fullName = [msg.from?.first_name, msg.from?.last_name].filter(Boolean).join(" ") || "ولي أمر";
+            await env.DB.prepare(
+              "INSERT INTO auth_tokens (token, telegram_id, telegram_name, expires_at) VALUES (?, ?, ?, datetime('now', '+15 minutes'))"
+            ).bind(token, chatId, fullName).run();
+            const loginUrl = `https://elkafi.app/#/parent?tg_token=${token}`;
+            await sendTg(env, chatId, `مرحباً <b>${fullName}</b> في منصة الكافي!\nاضغط على الرابط التالي للدخول مباشرة إلى لوحة ولي الأمر وإدارة أبنائك:`, {
+              inline_keyboard: [[{ text: "🔐 دخول سريع للوحة ولي الأمر", url: loginUrl }]]
+            });
+          }
+        }
+        return json({ ok: true });
       }
 
       // ---------------- ADMIN ROUTES ----------------
