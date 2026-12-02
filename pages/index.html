@@ -775,8 +775,9 @@
             <h2 class="text-base sm:text-lg font-extrabold" data-i18n="adminPanelTitle">لوحة إدارة المنصة</h2>
             <p id="adminStatusLine" class="text-xs text-slate-500 dark:text-slate-400"></p>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <button type="button" id="adminNewLessonBtn" class="px-3.5 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">+ درس جديد</button>
+            <button type="button" id="adminBulkBtn" class="px-3.5 py-2 rounded-xl bg-amber-400 text-slate-900 text-xs font-extrabold">+ إضافة جماعية</button>
             <button type="button" id="adminLogoutBtn" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">خروج</button>
           </div>
         </div>
@@ -905,6 +906,30 @@
               <span>نشر الدرس فوراً</span>
             </label>
             <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">حفظ</button>
+          </div>
+        </form>
+
+        <!-- Bulk Lessons Importer Form -->
+        <form id="adminBulkForm" class="hidden card-surface rounded-3xl p-4 sm:p-6 space-y-3 border-2 border-brand-500/40">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm sm:text-base font-extrabold">إضافة عدد كبير من الدروس دفعة واحدة</h3>
+            <div class="flex items-center gap-2">
+              <button type="button" id="bulkSampleBtn" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-[11px] font-bold">نموذج جاهز</button>
+              <button type="button" id="cancelBulkBtn" class="text-xs font-bold text-slate-500">إلغاء</button>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">ارفع ملف <strong>JSON</strong> أو <strong>CSV</strong> من هاتفك، أو الصق قائمة الدروس أدناه ليتم حفظها ونشرها جميعاً دفعة واحدة.</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="bulkFileInput" type="file" accept=".json,.csv,.txt" class="text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-brand-50 file:text-brand-700" />
+            <span id="bulkCountBadge" class="text-xs font-bold text-brand-600"></span>
+          </div>
+          <textarea id="bulkTextInput" rows="7" dir="ltr" placeholder='[{"app_level":"primary","grade":"2AF","subject":"الرياضيات","title":"الجمع والطرح","html_body":"<p>...</p>","is_published":1}]' class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs font-mono"></textarea>
+          <div class="flex items-center justify-between">
+            <label class="inline-flex items-center gap-2 text-xs font-bold cursor-pointer">
+              <input id="bulkAutoPublish" type="checkbox" checked class="w-4 h-4 accent-brand-600 rounded" />
+              <span>نشر جميع الدروس المستوردة فوراً</span>
+            </label>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-extrabold">استيراد وحفظ الكل</button>
           </div>
         </form>
 
@@ -2385,6 +2410,116 @@
       document.getElementById('adminStageFilter').addEventListener('change', renderAdminView);
       document.getElementById('adminSearchInput').addEventListener('input', renderAdminView);
       document.getElementById('cancelQuizFormBtn').addEventListener('click', () => document.getElementById('adminQuizForm').classList.add('hidden'));
+
+      function parseBulkLessons(rawText) {
+        const txt = (rawText || '').trim();
+        if (!txt) return [];
+        if (txt.startsWith('[') || txt.startsWith('{')) {
+          const parsed = JSON.parse(txt);
+          return Array.isArray(parsed) ? parsed : [parsed];
+        }
+        // Simple CSV parser (header: app_level,grade,stream,subject,week_label,title,title_fr,html_body,youtube_url)
+        const lines = txt.split(/\r?\n/).filter(l => l.trim());
+        if (lines.length < 2) return [];
+        const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
+        return lines.slice(1).map(line => {
+          const cols = line.split(',').map(c => c.trim().replace(/^"|"$/g, ''));
+          const obj = {};
+          headers.forEach((h, i) => { obj[h] = cols[i] || ''; });
+          return obj;
+        });
+      }
+
+      document.getElementById('adminBulkBtn').addEventListener('click', () => {
+        document.getElementById('adminBulkForm').classList.remove('hidden');
+        document.getElementById('adminBulkForm').scrollIntoView({ behavior: 'smooth' });
+      });
+      document.getElementById('cancelBulkBtn').addEventListener('click', () => {
+        document.getElementById('adminBulkForm').classList.add('hidden');
+      });
+      document.getElementById('bulkSampleBtn').addEventListener('click', () => {
+        const sample = [
+          { app_level: 'primary', grade: '2AF', subject: 'اللغة العربية', week_label: 'الأسبوع 2', title: 'حرف الباء والتاء', html_body: '<p>أمثلة: بيت، تمر، باب.</p>', youtube_url: '', is_published: 1 },
+          { app_level: 'college', grade: '3AS', subject: 'الفيزياء', week_label: 'الأسبوع 4', title: 'قانون أوم في الدوائر الكهربائية', html_body: '<p>U = R × I</p>', youtube_url: '', is_published: 1 },
+          { app_level: 'lycee', grade: '7ème', stream: 'Bac SN', subject: 'العلوم الطبيعية', week_label: 'الأسبوع 6', title: 'الانقسام الخلوي والوراثة', html_body: '<p>مراحل الانقسام الخيطي المتساوي.</p>', youtube_url: '', is_published: 1 }
+        ];
+        document.getElementById('bulkTextInput').value = JSON.stringify(sample, null, 2);
+        document.getElementById('bulkCountBadge').textContent = '3 دروس جاهزة';
+      });
+      document.getElementById('bulkFileInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          document.getElementById('bulkTextInput').value = reader.result;
+          try {
+            const arr = parseBulkLessons(reader.result);
+            document.getElementById('bulkCountBadge').textContent = `${arr.length} درس مكتشف`;
+          } catch {
+            document.getElementById('bulkCountBadge').textContent = 'صيغة غير صالحة';
+          }
+        };
+        reader.readAsText(file);
+      });
+      document.getElementById('bulkTextInput').addEventListener('input', (e) => {
+        try {
+          const arr = parseBulkLessons(e.target.value);
+          document.getElementById('bulkCountBadge').textContent = arr.length ? `${arr.length} درس مكتشف` : '';
+        } catch {
+          document.getElementById('bulkCountBadge').textContent = 'تحقق من صيغة JSON/CSV';
+        }
+      });
+      document.getElementById('adminBulkForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        let items = [];
+        try {
+          items = parseBulkLessons(document.getElementById('bulkTextInput').value);
+        } catch {
+          showToast('صيغة JSON أو CSV غير صحيحة');
+          return;
+        }
+        const autoPub = document.getElementById('bulkAutoPublish').checked ? 1 : 0;
+        const valid = items.filter(x => x.app_level && x.grade && x.subject && x.title && x.html_body).map((x, idx) => ({
+          id: Date.now() + idx,
+          app_level: x.app_level,
+          grade: x.grade,
+          stream: x.stream || '',
+          subject: x.subject,
+          week_label: x.week_label || '',
+          title: x.title,
+          title_fr: x.title_fr || '',
+          badge_char: x.badge_char || 'ك',
+          html_body: x.html_body,
+          html_body_fr: x.html_body_fr || '',
+          youtube_url: x.youtube_url || '',
+          drawing_data: x.drawing_data || '',
+          interactive_json: x.interactive_json || '{}',
+          is_published: typeof x.is_published === 'number' ? x.is_published : autoPub
+        }));
+        if (valid.length === 0) {
+          showToast('لم يتم العثور على دروس صالحة');
+          return;
+        }
+        const base = (state.apiBaseUrl || '').trim().replace(/\/+$/, '');
+        if (base.startsWith('https://') && state.adminToken) {
+          try {
+            const res = await fetch(`${base}/api/admin/lessons/bulk`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${state.adminToken}` },
+              body: JSON.stringify({ lessons: valid })
+            });
+            if (res.status === 401) {
+              showToast('رمز الدخول غير صحيح للرفع للخادم');
+              return;
+            }
+          } catch {}
+        }
+        lessonsData = [...valid, ...lessonsData];
+        document.getElementById('adminBulkForm').classList.add('hidden');
+        document.getElementById('bulkTextInput').value = '';
+        renderAdminView();
+        showToast(`تمت إضافة ${valid.length} درساً دفعة واحدة`);
+      });
 
       document.querySelectorAll('[data-admin-tab]').forEach(tab => {
         tab.addEventListener('click', async () => {
