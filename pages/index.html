@@ -114,12 +114,49 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "EducationalOrganization",
-    "name": "منصة الكافي — Al-Kafi Mauritania",
-    "url": "https://elkafi.app/",
-    "email": "support@elkafi.app",
-    "areaServed": "MR",
-    "description": "منصة تعليمية رقمية شاملة للمنهاج الموريتاني (الابتدائي، الإعدادي، والثانوي)."
+    "@graph": [
+      {
+        "@type": "EducationalOrganization",
+        "name": "منصة الكافي — Al-Kafi Mauritania",
+        "alternateName": ["الكافي موريتانيا", "Al-Kafi", "El-Kafi"],
+        "url": "https://elkafi.app/",
+        "email": "support@elkafi.app",
+        "areaServed": { "@type": "Country", "name": "Mauritania" },
+        "sameAs": [
+          "https://play.google.com/store/apps/details?id=mr.alkafi.primaire",
+          "https://play.google.com/store/apps/details?id=mr.alkafi.college",
+          "https://play.google.com/store/apps/details?id=mr.alkafi.lycee"
+        ],
+        "description": "منصة تعليمية رقمية شاملة للمنهاج الموريتاني (الابتدائي، الإعدادي، والثانوي)."
+      },
+      {
+        "@type": "WebSite",
+        "name": "منصة الكافي",
+        "url": "https://elkafi.app/",
+        "inLanguage": ["ar", "fr"]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "ما هي منصة الكافي للتعليم الرقمي في موريتانيا؟",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "منصة الكافي (elkafi.app) منصة تعليمية موريتانية توفر دروس الابتدائي (1AF-6AF) والإعدادي (BEPC) والثانوي (البكالوريا M و SN و LM و LO) مع اختبارات تفاعلية ومتابعة ولي الأمر."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "كيف يتابع ولي الأمر دراسة أبنائه في منصة الكافي؟",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "عبر بوابة ولي الأمر المستقلة (elkafi.app/#/parent) يمكن تسجيل الأبناء، تحديد مسارهم الدراسي، واختيار المواد المسموحة لكل طالب."
+            }
+          }
+        ]
+      }
+    ]
   }
   </script>
   <meta name="google-site-verification" content="Qg8YTjth5Fzs-A3kUfLa9i2u3AmR3vak8z8OGiPnvsw" />
