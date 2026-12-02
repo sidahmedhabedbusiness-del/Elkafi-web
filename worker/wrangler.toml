@@ -1,11 +1,11 @@
-name = "alkafi-api"
+name = "alkafi-web"
 main = "src/index.js"
 compatibility_date = "2025-01-01"
 
 [[d1_databases]]
 binding = "DB"
 database_name = "alkafi-db"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "0af672eb-1582-4028-862b-162df556c943"
 
 [vars]
 ENVIRONMENT = "production"
