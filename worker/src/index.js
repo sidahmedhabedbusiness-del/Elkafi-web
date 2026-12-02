@@ -318,6 +318,78 @@ export default {
         return json({ ok: true, parent, students });
       }
 
+      // Public: Telegram OpenID Connect (Login Widget) Start
+      if (path === "/api/auth/telegram/login" && request.method === "GET") {
+        const clientId = String(env.TELEGRAM_CLIENT_ID || "9090407478").trim();
+        const callbackUrl = `${url.origin}/api/auth/telegram/callback`;
+        const stateParam = crypto.randomUUID().replace(/-/g, "");
+        const authUrl = `https://oauth.telegram.org/auth?client_id=${encodeURIComponent(clientId)}&redirect_uri=${encodeURIComponent(callbackUrl)}&response_type=code&scope=${encodeURIComponent("openid profile")}&state=${encodeURIComponent(stateParam)}`;
+        return Response.redirect(authUrl, 302);
+      }
+
+      // Public: Telegram OpenID Connect Callback
+      if (path === "/api/auth/telegram/callback" && request.method === "GET") {
+        const code = url.searchParams.get("code");
+        const err = url.searchParams.get("error");
+        if (err || !code) {
+          return Response.redirect("https://elkafi.app/#/parent?tg_error=denied", 302);
+        }
+        const clientId = String(env.TELEGRAM_CLIENT_ID || "9090407478").trim();
+        const clientSecret = String(env.TELEGRAM_CLIENT_SECRET || "").trim();
+        if (!clientSecret) {
+          return Response.redirect("https://elkafi.app/#/parent?tg_error=missing_secret", 302);
+        }
+        const callbackUrl = `${url.origin}/api/auth/telegram/callback`;
+        let tokenRes = await fetch("https://oauth.telegram.org/token", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({
+            grant_type: "authorization_code",
+            code,
+            redirect_uri: callbackUrl,
+            client_id: clientId,
+            client_secret: clientSecret
+          }).toString()
+        });
+        if (!tokenRes.ok) {
+          tokenRes = await fetch("https://oauth.telegram.org/token", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/x-www-form-urlencoded",
+              "Authorization": `Basic ${btoa(`${clientId}:${clientSecret}`)}`
+            },
+            body: new URLSearchParams({
+              grant_type: "authorization_code",
+              code,
+              redirect_uri: callbackUrl
+            }).toString()
+          });
+        }
+        if (!tokenRes.ok) {
+          return Response.redirect("https://elkafi.app/#/parent?tg_error=token_exchange", 302);
+        }
+        const tokenData = await tokenRes.json();
+        const idToken = tokenData.id_token || "";
+        const parts = idToken.split(".");
+        if (parts.length < 2) {
+          return Response.redirect("https://elkafi.app/#/parent?tg_error=invalid_token", 302);
+        }
+        const b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+        const padded = b64 + "=".repeat((4 - (b64.length % 4)) % 4);
+        const bytes = Uint8Array.from(atob(padded), c => c.charCodeAt(0));
+        const claims = JSON.parse(new TextDecoder().decode(bytes));
+        const tgId = String(claims.sub || "");
+        if (!tgId) {
+          return Response.redirect("https://elkafi.app/#/parent?tg_error=no_sub", 302);
+        }
+        const tgName = String(claims.name || claims.given_name || claims.preferred_username || "ولي أمر").trim();
+        const oneTimeToken = crypto.randomUUID().replace(/-/g, "");
+        await env.DB.prepare(
+          "INSERT INTO auth_tokens (token, telegram_id, telegram_name, expires_at) VALUES (?, ?, ?, datetime('now', '+15 minutes'))"
+        ).bind(oneTimeToken, tgId, tgName).run();
+        return Response.redirect(`https://elkafi.app/#/parent?tg_token=${oneTimeToken}`, 302);
+      }
+
       // Public: Parent updates allowed subjects/track for a student
       const parentStudentMatch = path.match(/^\/api\/parent\/students\/(\d+)$/);
       if (parentStudentMatch && request.method === "PUT") {
@@ -325,7 +397,7 @@ export default {
         const body = await request.json();
         await env.DB.prepare(
           "UPDATE students SET assigned_app_level = COALESCE(?, assigned_app_level), assigned_grade = COALESCE(?, assigned_grade), assigned_stream = COALESCE(?, assigned_stream), allowed_subjects = COALESCE(?, allowed_subjects) WHERE id = ?"
-        ).bind(body.assigned_app_level ?? null, body.assigned_grade ?? null, body.assigned_stream ?? null, body.allowed_subjects ?? null, sid).run();
+        ).bind(body.assigned_app_level ?? null, body.assigned_grade ?? null, body.assigned_stream ?? null, (Array.isArray(body.allowed_subjects) ? JSON.stringify(body.allowed_subjects) : (body.allowed_subjects ?? null)), sid).run();
         return json({ ok: true, id: sid });
       }
 
