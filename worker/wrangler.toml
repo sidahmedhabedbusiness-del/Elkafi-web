@@ -1,0 +1,13 @@
+name = "alkafi-api"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "alkafi-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+[vars]
+ENVIRONMENT = "production"
+# أضف ADMIN_TOKEN من لوحة تحكم Cloudflare:
+# Workers & Pages -> alkafi-api -> Settings -> Variables and Secrets -> Add Secret: ADMIN_TOKEN
