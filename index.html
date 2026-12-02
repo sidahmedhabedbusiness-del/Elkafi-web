@@ -1,0 +1,1878 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>الكافي — المنصة التعليمية التفاعلية</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              900: '#064e3b'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-surface: #f8fafc;
+      --bg-card: #ffffff;
+      --text-primary: #0f172a;
+      --border-subtle: rgba(15, 23, 42, 0.08);
+    }
+    html.dark {
+      --bg-surface: #0b1120;
+      --bg-card: #111827;
+      --text-primary: #f8fafc;
+      --border-subtle: rgba(255, 255, 255, 0.09);
+    }
+    body {
+      font-family: 'Cairo', 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    html[dir="ltr"] body {
+      font-family: 'Inter', 'Cairo', system-ui, -apple-system, sans-serif;
+    }
+    .glass-bar {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-color: var(--border-subtle);
+    }
+    html.dark .glass-bar {
+      background: rgba(11, 17, 32, 0.88);
+    }
+    .card-surface {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    canvas { touch-action: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased pb-20 md:pb-0 selection:bg-brand-500 selection:text-white">
+
+  <!-- Clean Responsive Top Header -->
+  <header class="glass-bar sticky top-0 z-40 border-b">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
+      <!-- Brand Logo -->
+      <button type="button" id="logoBtn" class="flex items-center gap-2.5 focus:outline-none shrink-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center shadow-sm">
+          <svg viewBox="0 0 40 40" class="w-5 h-5 sm:w-6 sm:h-6 text-white" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M27 9L14 14L26 19C28 20 29 22 28 25C27 29 22 32 16 31C11 30 9 26 11 22" />
+            <path d="M16 7L24 4" stroke="#fbbf24" stroke-width="3" />
+          </svg>
+        </div>
+        <div class="text-start">
+          <span class="block text-base font-extrabold tracking-tight leading-none whitespace-nowrap" data-i18n="brandName">الكافي</span>
+          <span class="hidden sm:block text-[11px] font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">Al-Kafi Mauritania</span>
+        </div>
+      </button>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden md:flex items-center gap-1 bg-slate-100/80 dark:bg-slate-800/70 p-1 rounded-full">
+        <button type="button" data-route="home" class="nav-pill px-4 py-1.5 rounded-full text-sm font-semibold transition-all" data-i18n="navHome">الرئيسية</button>
+        <button type="button" data-route="learn" class="nav-pill px-4 py-1.5 rounded-full text-sm font-semibold transition-all" data-i18n="navLearn">الدروس</button>
+        <button type="button" data-route="legal" class="nav-pill px-4 py-1.5 rounded-full text-sm font-semibold transition-all" data-i18n="navLegal">حول المنصة</button>
+      </nav>
+
+      <!-- Action Controls (Compact & No-Wrap) -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="headerAccountBtn" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm transition-colors whitespace-nowrap">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span id="headerAccountLabel" data-i18n="accountBtn">حساب ولي الأمر</span>
+        </button>
+        <button type="button" id="langToggle" class="h-9 px-3 rounded-full text-xs font-bold border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          FR
+        </button>
+        <button type="button" id="themeToggle" class="w-9 h-9 rounded-full flex items-center justify-center border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" aria-label="Toggle theme">
+          <svg id="iconMoon" class="w-4 h-4 text-slate-700 dark:text-slate-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg id="iconSun" class="w-4 h-4 text-amber-400 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Compact Single-Row Active Student Strip -->
+  <div id="activeStudentBar" class="hidden bg-brand-50/90 dark:bg-brand-900/20 border-b border-brand-200/50 dark:border-brand-800/40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-2 h-2 rounded-full bg-brand-600 shrink-0"></span>
+        <span class="font-bold text-slate-800 dark:text-slate-100 truncate" id="barStudentInfo"></span>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <select id="studentSwitcher" class="px-2.5 py-1 rounded-lg border border-brand-200 dark:border-brand-700 bg-white dark:bg-slate-900 text-xs font-bold max-w-[130px] truncate"></select>
+        <button type="button" id="barAddStudentBtn" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center hover:bg-slate-100" title="إضافة طالب">
+          <svg class="w-4 h-4 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-8">
+
+    <!-- ==================== VIEW: HOME ==================== -->
+    <section id="view-home" class="space-y-8">
+      <!-- Hero -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-700 via-brand-600 to-emerald-900 text-white p-5 sm:p-10 shadow-lg">
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-7 space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur text-xs font-bold">
+              <svg class="w-3.5 h-3.5 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+              <span data-i18n="heroBadge">المنهاج الموريتاني الرسمي</span>
+            </div>
+            <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold leading-tight" data-i18n="heroTitle">
+              منصة الكافي للتعليم الرقمي
+            </h1>
+            <p class="text-emerald-50/90 text-xs sm:text-base leading-relaxed" data-i18n="heroDesc">
+              منصة ذكية تساعد أولياء الأمور على تحديد المسار الدراسي الأنسب لأبنائهم، وتوفر دروس الابتدائي والإعدادي والثانوي مع لوحة رسم تفاعلية واختبارات فورية.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+              <button type="button" id="heroWizardBtn" class="px-5 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold text-xs sm:text-sm shadow transition-all flex items-center justify-center gap-2">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                <span data-i18n="heroCtaWizard">إنشاء حساب وتحديد مجال الطالب</span>
+              </button>
+              <button type="button" id="heroStartBtn" class="px-5 py-3 rounded-2xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs sm:text-sm backdrop-blur transition-colors flex items-center justify-center gap-2">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                <span data-i18n="heroCtaLearn">تصفح الدروس</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Track Assessment Summary Card -->
+          <div class="lg:col-span-5">
+            <div class="rounded-2xl sm:rounded-3xl bg-white/10 backdrop-blur-md border border-white/20 p-4 sm:p-6 space-y-3.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-amber-300" data-i18n="wizardCardTag">مقياس تحديد المجال الذكي</span>
+                <svg class="w-5 h-5 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/></svg>
+              </div>
+              <h3 class="text-base sm:text-lg font-extrabold" data-i18n="wizardCardTitle">كيف نحدد مسار ابنك الدراسي؟</h3>
+              <ul class="space-y-2 text-xs text-emerald-50/95">
+                <li class="flex items-center gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center font-bold text-[11px] shrink-0">1</span>
+                  <span data-i18n="wizardStep1Hint">تسجيل حساب ولي الأمر وإضافة بيانات الطالب</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center font-bold text-[11px] shrink-0">2</span>
+                  <span data-i18n="wizardStep2Hint">الإجابة على 5 أسئلة حول العمر والميول والمستوى</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center font-bold text-[11px] shrink-0">3</span>
+                  <span data-i18n="wizardStep3Hint">تخصيص تلقائي للدروس والاختبارات حسب المرحلة</span>
+                </li>
+              </ul>
+              <button type="button" id="heroCardStartBtn" class="w-full py-2.5 rounded-xl bg-white text-brand-700 font-extrabold text-xs hover:bg-emerald-50 transition-colors" data-i18n="startAssessmentNow">
+                ابدأ التقييم الآن
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Educational Stages -->
+      <div class="space-y-4">
+        <h2 class="text-lg sm:text-2xl font-extrabold" data-i18n="stagesTitle">المراحل الدراسية وتطبيقات الأندرويد</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Primary -->
+          <div class="card-surface rounded-3xl p-5 flex flex-col justify-between gap-4 hover:shadow-md transition-shadow">
+            <div class="space-y-2">
+              <div class="w-11 h-11 rounded-2xl bg-emerald-100 dark:bg-emerald-900/40 text-brand-700 dark:text-brand-400 flex items-center justify-center">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              </div>
+              <h3 class="text-base sm:text-lg font-extrabold" data-i18n="stagePrimaryTitle">التعليم الابتدائي (1AF – 6AF)</h3>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400" data-i18n="stagePrimaryDesc">تأسيس القراءة والكتابة، تتبع الحروف العربية والفرنسية، والحساب الذهني.</p>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" data-open-stage="primary" class="flex-1 px-3 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition-colors" data-i18n="browseWeb">تصفح الدروس</button>
+              <a href="https://play.google.com/store/apps/details?id=mr.alkafi.primaire" target="_blank" rel="noopener noreferrer" class="px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+                <span>التطبيق</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- College -->
+          <div class="card-surface rounded-3xl p-5 flex flex-col justify-between gap-4 hover:shadow-md transition-shadow">
+            <div class="space-y-2">
+              <div class="w-11 h-11 rounded-2xl bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 flex items-center justify-center">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+              </div>
+              <h3 class="text-base sm:text-lg font-extrabold" data-i18n="stageCollegeTitle">التعليم الإعدادي (1AS – 4AS)</h3>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400" data-i18n="stageCollegeDesc">شروحات مركزة للرياضيات والعلوم واللغات، وتمارين شهادة الإعدادية BEPC.</p>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" data-open-stage="college" class="flex-1 px-3 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition-colors" data-i18n="browseWeb">تصفح الدروس</button>
+              <a href="https://play.google.com/store/apps/details?id=mr.alkafi.college" target="_blank" rel="noopener noreferrer" class="px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+                <span>التطبيق</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Lycee -->
+          <div class="card-surface rounded-3xl p-5 flex flex-col justify-between gap-4 hover:shadow-md transition-shadow">
+            <div class="space-y-2">
+              <div class="w-11 h-11 rounded-2xl bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-400 flex items-center justify-center">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+              </div>
+              <h3 class="text-base sm:text-lg font-extrabold" data-i18n="stageLyceeTitle">التعليم الثانوي (5ème – 7ème)</h3>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400" data-i18n="stageLyceeDesc">ملخصات شاملة لشعب البكالوريا (M, SN, LM, LO) مع رسوم بيانية واختبارات.</p>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" data-open-stage="lycee" class="flex-1 px-3 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition-colors" data-i18n="browseWeb">تصفح الدروس</button>
+              <a href="https://play.google.com/store/apps/details?id=mr.alkafi.lycee" target="_blank" rel="noopener noreferrer" class="px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+                <span>التطبيق</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Features Grid (Crisp SVG Icons) -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="card-surface rounded-2xl p-4 space-y-2">
+          <div class="w-9 h-9 rounded-xl bg-brand-50 dark:bg-brand-900/30 text-brand-600 flex items-center justify-center">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+          </div>
+          <h4 class="font-bold text-xs sm:text-sm" data-i18n="feat1Title">توجيه ذكي للطالب</h4>
+          <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400" data-i18n="feat1Desc">استبيان علمي يحدد المرحلة والشعبة الأنسب.</p>
+        </div>
+        <div class="card-surface rounded-2xl p-4 space-y-2">
+          <div class="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-600 flex items-center justify-center">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+          </div>
+          <h4 class="font-bold text-xs sm:text-sm" data-i18n="feat2Title">لوحة الرسم التفاعلية</h4>
+          <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400" data-i18n="feat2Desc">تتبع الحروف ورسم الأشكال والدوال مباشرة.</p>
+        </div>
+        <div class="card-surface rounded-2xl p-4 space-y-2">
+          <div class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 flex items-center justify-center">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+          <h4 class="font-bold text-xs sm:text-sm" data-i18n="feat3Title">اختبارات فورية</h4>
+          <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400" data-i18n="feat3Desc">تصحيح تلقائي مع شرح الإجابة الصحيحة.</p>
+        </div>
+        <div class="card-surface rounded-2xl p-4 space-y-2">
+          <div class="w-9 h-9 rounded-xl bg-sky-50 dark:bg-sky-900/30 text-sky-600 flex items-center justify-center">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </div>
+          <h4 class="font-bold text-xs sm:text-sm" data-i18n="feat4Title">خفيف وسريع</h4>
+          <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400" data-i18n="feat4Desc">مصمم للعمل بسلاسة على شبكات موريتانيا.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: PARENT ACCOUNT & TRACK ASSESSMENT WIZARD ==================== -->
+    <section id="view-account" class="hidden space-y-5">
+      <div class="max-w-3xl mx-auto card-surface rounded-3xl p-5 sm:p-8 space-y-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/70 dark:border-slate-800 pb-4">
+          <div class="flex gap-2">
+            <button type="button" id="tabRegisterBtn" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-brand-600 text-white" data-i18n="tabRegister">إنشاء حساب وتحديد المجال</button>
+            <button type="button" id="tabLoginBtn" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 dark:bg-slate-800" data-i18n="tabLogin">تسجيل الدخول</button>
+          </div>
+          <span id="wizardStepIndicator" class="text-xs font-bold text-brand-600 dark:text-brand-400">الخطوة 1 من 3</span>
+        </div>
+
+        <div id="registerWizardBox" class="space-y-5">
+          <div class="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div id="wizardProgressBar" class="h-full bg-brand-600 transition-all duration-300" style="width: 33.3%;"></div>
+          </div>
+
+          <!-- STEP 1 -->
+          <div id="wizStep1" class="space-y-4">
+            <div class="space-y-1">
+              <h2 class="text-lg sm:text-xl font-extrabold" data-i18n="wiz1Title">بيانات ولي الأمر والطالب</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="wiz1Desc">أنشئ حساباً لمتابعة دروس أبنائك، ثم أجب عن الأسئلة لتحديد المجال الأنسب للطالب.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-xs font-bold mb-1" data-i18n="lblParentName">اسم ولي الأمر</label>
+                <input id="regParentName" type="text" placeholder="مثال: محمد ولد أحمد" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1" data-i18n="lblPhone">رقم الهاتف (واتساب)</label>
+                <input id="regPhone" type="tel" dir="ltr" placeholder="+22237000000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1" data-i18n="lblPassword">كلمة المرور</label>
+                <input id="regPassword" type="password" dir="ltr" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1" data-i18n="lblStudentName">اسم الطالب</label>
+                <input id="regStudentName" type="text" placeholder="مثال: سيدي محمد" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              </div>
+            </div>
+            <div class="flex justify-end pt-1">
+              <button type="button" id="toStep2Btn" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold transition-colors" data-i18n="nextQuestionsBtn">التالي: أسئلة تحديد المجال</button>
+            </div>
+          </div>
+
+          <!-- STEP 2 -->
+          <div id="wizStep2" class="hidden space-y-4">
+            <div class="space-y-1">
+              <h2 class="text-lg sm:text-xl font-extrabold" data-i18n="wiz2Title">أسئلة تحديد مجال الطالب</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="wiz2Desc">أجب عن الأسئلة الخمسة لتحديد المرحلة والشعبة المناسبة للطالب بدقة.</p>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-700 p-3.5 space-y-2">
+              <p class="text-xs sm:text-sm font-extrabold">1. ما هي الفئة العمرية للطالب؟</p>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <label class="cursor-pointer rounded-xl border border-slate-200 dark:border-slate-700 p-2.5 text-xs font-bold flex items-center gap-2 hover:border-brand-500">
+                  <input type="radio" name="qAge" value="primary" class="accent-brand-600" checked />
+                  <span>6 – 11 سنة (ابتدائي)</span>
+                </label>
+                <label class="cursor-pointer rounded-xl border border-slate-200 dark:border-slate-700 p-2.5 text-xs font-bold flex items-center gap-2 hover:border-brand-500">
+                  <input type="radio" name="qAge" value="college" class="accent-brand-600" />
+                  <span>12 – 15 سنة (إعدادي)</span>
+                </label>
+                <label class="cursor-pointer rounded-xl border border-slate-200 dark:border-slate-700 p-2.5 text-xs font-bold flex items-center gap-2 hover:border-brand-500">
+                  <input type="radio" name="qAge" value="lycee" class="accent-brand-600" />
+                  <span>16 سنة فأكثر (ثانوي)</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-700 p-3.5 space-y-2">
+              <p class="text-xs sm:text-sm font-extrabold">2. ما هو الصف الدراسي الحالي؟</p>
+              <select id="qCurrentGrade" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs font-bold">
+                <option value="1AF">السنة الأولى ابتدائي (1AF)</option>
+                <option value="2AF">السنة الثانية ابتدائي (2AF)</option>
+                <option value="3AF">السنة الثالثة ابتدائي (3AF)</option>
+                <option value="4AF">السنة الرابعة ابتدائي (4AF)</option>
+                <option value="5AF">السنة الخامسة ابتدائي (5AF)</option>
+                <option value="6AF">السنة السادسة ابتدائي (6AF)</option>
+                <option value="1AS">الأولى إعدادي (1AS)</option>
+                <option value="2AS">الثانية إعدادي (2AS)</option>
+                <option value="3AS">الثالثة إعدادي (3AS)</option>
+                <option value="4AS / BEPC">الرابعة إعدادي (4AS / BEPC)</option>
+                <option value="5ème">الخامسة ثانوي (5ème)</option>
+                <option value="6ème">السادسة ثانوي (6ème)</option>
+                <option value="7ème">السابعة ثانوي — البكالوريا (7ème)</option>
+              </select>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-700 p-3.5 space-y-2">
+              <p class="text-xs sm:text-sm font-extrabold">3. أي مجال يتفوق فيه الطالب أكثر؟</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <label class="cursor-pointer rounded-xl border border-slate-200 dark:border-slate-700 p-2.5 text-xs font-bold flex items-center gap-2 hover:border-brand-500">
+                  <input type="radio" name="qInterest" value="foundations" class="accent-brand-600" checked />
+                  <span>القراءة والكتابة والحساب</span>
+                </label>
+                <label class="cursor-pointer rounded-xl border border-slate-200 dark:border-slate-700 p-2.5 text-xs font-bold flex items-center gap-2 hover:border-brand-500">
+                  <input type="radio" name="qInterest" value="math" class="accent-brand-600" />
+                  <span>الرياضيات والفيزياء (شعبة M)</span>
+                </label>
+                <label class="cursor-pointer rounded-xl border border-slate-200 dark:border-slate-700 p-2.5 text-xs font-bold flex items-center gap-2 hover:border-brand-500">
+                  <input type="radio" name="qInterest" value="science" class="accent-brand-600" />
+                  <span>العلوم الطبيعية (شعبة SN)</span>
+                </label>
+                <label class="cursor-pointer rounded-xl border border-slate-200 dark:border-slate-700 p-2.5 text-xs font-bold flex items-center gap-2 hover:border-brand-500">
+                  <input type="radio" name="qInterest" value="letters" class="accent-brand-600" />
+                  <span>الآداب واللغات والعلوم الشرعية</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-700 p-3.5 space-y-2">
+              <p class="text-xs sm:text-sm font-extrabold">4. ما هو الهدف الأساسي هذا العام؟</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <label class="cursor-pointer rounded-xl border border-slate-200 dark:border-slate-700 p-2.5 text-xs font-bold flex items-center gap-2 hover:border-brand-500">
+                  <input type="radio" name="qGoal" value="foundation" class="accent-brand-600" checked />
+                  <span>تقوية الأساسيات والمتابعة الأسبوعية</span>
+                </label>
+                <label class="cursor-pointer rounded-xl border border-slate-200 dark:border-slate-700 p-2.5 text-xs font-bold flex items-center gap-2 hover:border-brand-500">
+                  <input type="radio" name="qGoal" value="concours" class="accent-brand-600" />
+                  <span>مسابقة دخول الإعدادية (6AF)</span>
+                </label>
+                <label class="cursor-pointer rounded-xl border border-slate-200 dark:border-slate-700 p-2.5 text-xs font-bold flex items-center gap-2 hover:border-brand-500">
+                  <input type="radio" name="qGoal" value="bepc" class="accent-brand-600" />
+                  <span>شهادة ختم الدروس الإعدادية (BEPC)</span>
+                </label>
+                <label class="cursor-pointer rounded-xl border border-slate-200 dark:border-slate-700 p-2.5 text-xs font-bold flex items-center gap-2 hover:border-brand-500">
+                  <input type="radio" name="qGoal" value="bac" class="accent-brand-600" />
+                  <span>التحضير لامتحان البكالوريا (Bac)</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-700 p-3.5 space-y-2">
+              <p class="text-xs sm:text-sm font-extrabold">5. مستوى الطالب في الرياضيات والفرنسية؟</p>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <label class="cursor-pointer rounded-xl border border-slate-200 dark:border-slate-700 p-2.5 text-xs font-bold flex items-center gap-2 hover:border-brand-500">
+                  <input type="radio" name="qLevel" value="beginner" class="accent-brand-600" checked />
+                  <span>تأسيس تدريجي</span>
+                </label>
+                <label class="cursor-pointer rounded-xl border border-slate-200 dark:border-slate-700 p-2.5 text-xs font-bold flex items-center gap-2 hover:border-brand-500">
+                  <input type="radio" name="qLevel" value="intermediate" class="accent-brand-600" />
+                  <span>مستوى متوسط</span>
+                </label>
+                <label class="cursor-pointer rounded-xl border border-slate-200 dark:border-slate-700 p-2.5 text-xs font-bold flex items-center gap-2 hover:border-brand-500">
+                  <input type="radio" name="qLevel" value="advanced" class="accent-brand-600" />
+                  <span>مستوى متقدم</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <button type="button" id="backToStep1Btn" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">السابق</button>
+              <button type="button" id="calculateTrackBtn" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold transition-colors">تحليل وتحديد المجال</button>
+            </div>
+          </div>
+
+          <!-- STEP 3 -->
+          <div id="wizStep3" class="hidden space-y-4">
+            <div class="rounded-2xl bg-gradient-to-br from-emerald-50 to-amber-50/70 dark:from-emerald-950/50 dark:to-slate-900 border border-emerald-200 dark:border-emerald-800/50 p-5 space-y-2.5">
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-600 text-white text-xs font-bold">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                <span>المجال المقترح للطالب</span>
+              </div>
+              <h3 id="recTitle" class="text-lg sm:text-xl font-extrabold text-brand-700 dark:text-brand-400"></h3>
+              <p id="recReason" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+            </div>
+
+            <div class="space-y-2.5">
+              <p class="text-xs font-bold text-slate-500 dark:text-slate-400">يمكنك تأكيد المجال أو تعديله يدوياً:</p>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-xs font-bold mb-1">المرحلة</label>
+                  <select id="finalStage" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs font-bold">
+                    <option value="primary">التعليم الابتدائي</option>
+                    <option value="college">التعليم الإعدادي</option>
+                    <option value="lycee">التعليم الثانوي</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1">الصف الدراسي</label>
+                  <input id="finalGrade" type="text" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs font-bold" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1">الشعبة</label>
+                  <input id="finalStream" type="text" placeholder="Bac M / SN / BEPC" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs font-bold" />
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <button type="button" id="backToStep2Btn" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">تعديل</button>
+              <button type="button" id="finishRegisterBtn" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold shadow transition-colors flex items-center gap-1.5">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>حفظ والبدء بالتعلم</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- LOGIN BOX -->
+        <div id="loginBox" class="hidden space-y-4">
+          <div class="space-y-1">
+            <h2 class="text-lg sm:text-xl font-extrabold" data-i18n="loginTitle">تسجيل دخول ولي الأمر</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">أدخل رقم الهاتف وكلمة المرور للوصول إلى ملفات أبنائك.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-xs font-bold mb-1">رقم الهاتف</label>
+              <input id="loginPhone" type="tel" dir="ltr" placeholder="+22237000000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">كلمة المرور</label>
+              <input id="loginPassword" type="password" dir="ltr" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm" />
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-1">
+            <button type="button" id="logoutAccountBtn" class="hidden px-4 py-2 rounded-xl text-rose-600 border border-rose-200 text-xs font-bold">تسجيل الخروج</button>
+            <button type="button" id="doLoginBtn" class="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold">دخول</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: STUDENT LEARNING PORTAL (MOBILE-FIRST) ==================== -->
+    <section id="view-learn" class="hidden space-y-4">
+      <!-- Compact Mobile-First Filter Bar -->
+      <div class="card-surface rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 space-y-3">
+        <!-- Row 1: Search + Reassess -->
+        <div class="flex items-center gap-2">
+          <div class="relative flex-1">
+            <svg class="w-4 h-4 text-slate-400 absolute top-1/2 -translate-y-1/2 start-3 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="searchInput" type="search" placeholder="ابحث عن درس..." class="w-full ps-9 pe-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <button type="button" id="reassessBtn" class="px-3 py-2 rounded-xl bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-brand-400 text-xs font-bold flex items-center gap-1.5 shrink-0 hover:bg-brand-100 transition-colors">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+            <span class="hidden sm:inline" data-i18n="reassessBtn">تحديد المجال</span>
+          </button>
+        </div>
+
+        <!-- Row 2: Horizontal Stage Pills -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="stagePills">
+          <button type="button" data-stage-pill="all" class="stage-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-brand-600 text-white" data-i18n="optAllStages">الكل</button>
+          <button type="button" data-stage-pill="primary" class="stage-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-slate-100 dark:bg-slate-800" data-i18n="optPrimary">الابتدائي</button>
+          <button type="button" data-stage-pill="college" class="stage-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-slate-100 dark:bg-slate-800" data-i18n="optCollege">الإعدادي</button>
+          <button type="button" data-stage-pill="lycee" class="stage-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-slate-100 dark:bg-slate-800" data-i18n="optLycee">الثانوي</button>
+        </div>
+
+        <!-- Row 3: Compact 2-Col Subject & Grade -->
+        <div class="grid grid-cols-2 gap-2">
+          <select id="filterSubject" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <option value="all" data-i18n="optAllSubjects">جميع المواد</option>
+          </select>
+          <select id="filterGrade" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <option value="all" data-i18n="optAllGrades">جميع الصفوف</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Lessons Grid + Reader Split -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div class="lg:col-span-5 space-y-2.5" id="lessonsList"></div>
+
+        <div class="lg:col-span-7 card-surface rounded-3xl p-4 sm:p-7 space-y-5" id="lessonReaderCard">
+          <div id="readerEmpty" class="text-center py-10 text-slate-500 dark:text-slate-400 text-xs sm:text-sm" data-i18n="selectLessonHint">
+            اختر درساً من القائمة لعرض المحتوى التفاعلي والاختبار.
+          </div>
+
+          <div id="readerContent" class="hidden space-y-5">
+            <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200/70 dark:border-slate-800 pb-3.5">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold text-brand-600 dark:text-brand-400">
+                  <span id="rStageBadge"></span>
+                  <span>•</span>
+                  <span id="rGradeBadge"></span>
+                  <span>•</span>
+                  <span id="rWeekBadge"></span>
+                </div>
+                <h3 id="rTitle" class="text-lg sm:text-2xl font-extrabold"></h3>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="fontDecBtn" class="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800">A-</button>
+                <button type="button" id="fontIncBtn" class="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800">A+</button>
+              </div>
+            </div>
+
+            <div id="rHtmlBody" class="prose prose-sm sm:prose-base dark:prose-invert max-w-none leading-relaxed space-y-3" style="font-size: 16px;"></div>
+
+            <!-- Interactive Canvas Lab -->
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-700 p-3.5 space-y-2.5 bg-slate-50/70 dark:bg-slate-900/50">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h4 class="text-xs sm:text-sm font-extrabold" data-i18n="canvasTitle">اللوحة التفاعلية</h4>
+                  <p id="canvasHint" class="text-[11px] text-slate-500 dark:text-slate-400"></p>
+                </div>
+                <button type="button" id="canvasResetBtn" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-1">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                  <span data-i18n="canvasClear">مسح</span>
+                </button>
+              </div>
+              <div class="relative w-full h-52 sm:h-56 rounded-xl overflow-hidden bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                <canvas id="interactiveCanvas" class="w-full h-full cursor-crosshair"></canvas>
+              </div>
+            </div>
+
+            <!-- Quiz Section -->
+            <div class="space-y-3 pt-2 border-t border-slate-200/70 dark:border-slate-800">
+              <h4 class="text-sm sm:text-base font-extrabold" data-i18n="quizTitle">اختبار الفهم السريع</h4>
+              <div id="quizContainer" class="space-y-3"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: LEGAL & SUPPORT PAGES ==================== -->
+    <section id="view-legal" class="hidden space-y-5">
+      <div class="card-surface rounded-3xl p-4 sm:p-8 space-y-5">
+        <div class="flex gap-2 overflow-x-auto no-scrollbar border-b border-slate-200/70 dark:border-slate-800 pb-3">
+          <button type="button" data-legal-tab="about" class="legal-tab px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-brand-600 text-white" data-i18n="tabAbout">من نحن</button>
+          <button type="button" data-legal-tab="privacy" class="legal-tab px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-100 dark:bg-slate-800" data-i18n="tabPrivacy">الخصوصية (+13)</button>
+          <button type="button" data-legal-tab="terms" class="legal-tab px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-100 dark:bg-slate-800" data-i18n="tabTerms">الشروط</button>
+          <button type="button" data-legal-tab="deletion" class="legal-tab px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-100 dark:bg-slate-800" data-i18n="tabDeletion">حذف الحساب</button>
+          <button type="button" data-legal-tab="support" class="legal-tab px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-100 dark:bg-slate-800" data-i18n="tabSupport">التواصل</button>
+        </div>
+        <div id="legalContent" class="space-y-4 text-xs sm:text-sm leading-relaxed"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: HIDDEN ADMIN DASHBOARD (#/admin) ==================== -->
+    <section id="view-admin" class="hidden space-y-5">
+      <div id="adminLoginCard" class="max-w-lg mx-auto card-surface rounded-3xl p-5 sm:p-8 space-y-4">
+        <div class="space-y-1">
+          <h2 class="text-lg font-extrabold" data-i18n="adminLoginTitle">لوحة الإدارة</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="adminLoginDesc">أدخل بيانات الدخول لإدارة الدروس والمحتوى.</p>
+        </div>
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold mb-1" data-i18n="apiUrlLabel">رابط الخادم</label>
+            <input id="adminApiUrl" type="url" placeholder="https://api.alkafi.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm" dir="ltr" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1" data-i18n="adminTokenLabel">رمز الدخول</label>
+            <input id="adminTokenInput" type="password" placeholder="••••••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm" dir="ltr" />
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" id="adminLoginBtn" class="flex-1 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold" data-i18n="adminConnectBtn">دخول</button>
+          <button type="button" id="adminDemoBtn" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold" data-i18n="adminDemoBtn">معاينة</button>
+        </div>
+      </div>
+
+      <div id="adminWorkspace" class="hidden space-y-5">
+        <div class="card-surface rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold" data-i18n="adminPanelTitle">إدارة الدروس</h2>
+            <p id="adminStatusLine" class="text-xs text-slate-500 dark:text-slate-400"></p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="adminNewLessonBtn" class="px-3.5 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">+ درس جديد</button>
+            <button type="button" id="adminLogoutBtn" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">خروج</button>
+          </div>
+        </div>
+
+        <form id="adminLessonForm" class="hidden card-surface rounded-3xl p-4 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 id="formHeading" class="text-sm sm:text-base font-extrabold">إضافة درس جديد</h3>
+            <button type="button" id="cancelFormBtn" class="text-xs font-bold text-slate-500">إلغاء</button>
+          </div>
+          <input type="hidden" id="editLessonId" value="" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-xs font-bold mb-1">المرحلة</label>
+              <select id="fAppLevel" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs">
+                <option value="primary">الابتدائي</option>
+                <option value="college">الإعدادي</option>
+                <option value="lycee">الثانوي</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">الصف</label>
+              <input id="fGrade" required placeholder="6AF / 4AS / 7ème" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">الشعبة</label>
+              <input id="fStream" placeholder="Bac M / SN / BEPC" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">المادة</label>
+              <input id="fSubject" required placeholder="الرياضيات" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-bold mb-1">الأسبوع</label>
+              <input id="fWeek" placeholder="الأسبوع 1" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">عنوان الدرس (عربي)</label>
+              <input id="fTitle" required class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">Titre (Français)</label>
+              <input id="fTitleFr" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs" dir="ltr" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold mb-1">محتوى الدرس (عربي)</label>
+              <textarea id="fHtml" required rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs font-mono" dir="ltr">&lt;h3&gt;ملخص الدرس&lt;/h3&gt;&lt;p&gt;اكتب نص الدرس هنا...&lt;/p&gt;</textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">Contenu (Français)</label>
+              <textarea id="fHtmlFr" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs font-mono" dir="ltr">&lt;h3&gt;Résumé&lt;/h3&gt;&lt;p&gt;Contenu en français...&lt;/p&gt;</textarea>
+            </div>
+          </div>
+          <div class="flex items-center justify-between">
+            <label class="inline-flex items-center gap-2 text-xs font-bold cursor-pointer">
+              <input id="fPublished" type="checkbox" checked class="w-4 h-4 accent-brand-600 rounded" />
+              <span>نشر الدرس فوراً</span>
+            </label>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">حفظ</button>
+          </div>
+        </form>
+
+        <div id="adminLessonsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Clean Desktop Footer -->
+  <footer class="border-t border-slate-200/70 dark:border-slate-800 py-5 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
+      <div id="footerCopy" class="select-none cursor-default">© 2026 الكافي — جميع الحقوق محفوظة</div>
+      <div class="flex items-center gap-4">
+        <a href="mailto:support@alkafi.com" class="hover:text-brand-600 font-semibold">support@alkafi.com</a>
+        <a href="https://wa.me/22237239866" target="_blank" rel="noopener noreferrer" class="hover:text-brand-600 font-semibold" dir="ltr">+22237239866</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile Bottom Tab Bar (Native App Feel on Smartphones) -->
+  <nav class="md:hidden glass-bar fixed bottom-0 inset-x-0 z-40 border-t px-2 py-1.5 flex items-center justify-around">
+    <button type="button" data-route="home" class="mobile-tab flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-bold text-slate-500 dark:text-slate-400">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span data-i18n="navHome">الرئيسية</span>
+    </button>
+    <button type="button" data-route="learn" class="mobile-tab flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-bold text-slate-500 dark:text-slate-400">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      <span data-i18n="navLearn">الدروس</span>
+    </button>
+    <button type="button" data-route="account" class="mobile-tab flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-bold text-slate-500 dark:text-slate-400">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span data-i18n="navAccountShort">حسابي</span>
+    </button>
+    <button type="button" data-route="legal" class="mobile-tab flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-bold text-slate-500 dark:text-slate-400">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+      <span data-i18n="navLegal">حول المنصة</span>
+    </button>
+  </nav>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-2xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-xs font-bold shadow-lg whitespace-nowrap"></div>
+
+  <script>
+    const safeStorage = {
+      get(key, fallback = null) {
+        try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; }
+      },
+      set(key, val) {
+        try { localStorage.setItem(key, val); } catch {}
+      },
+      remove(key) {
+        try { localStorage.removeItem(key); } catch {}
+      }
+    };
+
+    const I18N = {
+      ar: {
+        brandName: 'الكافي',
+        navHome: 'الرئيسية',
+        navLearn: 'الدروس',
+        navAccountShort: 'حسابي',
+        navLegal: 'حول المنصة',
+        accountBtn: 'حساب ولي الأمر',
+        heroBadge: 'المنهاج الموريتاني الرسمي',
+        heroTitle: 'منصة الكافي للتعليم الرقمي',
+        heroDesc: 'منصة ذكية تساعد أولياء الأمور على تحديد المسار الدراسي الأنسب لأبنائهم، وتوفر دروس الابتدائي والإعدادي والثانوي مع لوحة رسم تفاعلية واختبارات فورية.',
+        heroCtaWizard: 'إنشاء حساب وتحديد مجال الطالب',
+        heroCtaLearn: 'تصفح الدروس',
+        wizardCardTag: 'مقياس تحديد المجال الذكي',
+        wizardCardTitle: 'كيف نحدد مسار ابنك الدراسي؟',
+        wizardStep1Hint: 'تسجيل حساب ولي الأمر وإضافة بيانات الطالب',
+        wizardStep2Hint: 'الإجابة على 5 أسئلة حول العمر والميول والمستوى',
+        wizardStep3Hint: 'تخصيص تلقائي للدروس والاختبارات حسب المرحلة',
+        startAssessmentNow: 'ابدأ التقييم الآن',
+        stagesTitle: 'المراحل الدراسية وتطبيقات الأندرويد',
+        stagePrimaryTitle: 'التعليم الابتدائي (1AF – 6AF)',
+        stagePrimaryDesc: 'تأسيس القراءة والكتابة، تتبع الحروف العربية والفرنسية، والحساب الذهني.',
+        stageCollegeTitle: 'التعليم الإعدادي (1AS – 4AS)',
+        stageCollegeDesc: 'شروحات مركزة للرياضيات والعلوم واللغات، وتمارين شهادة الإعدادية BEPC.',
+        stageLyceeTitle: 'التعليم الثانوي (5ème – 7ème)',
+        stageLyceeDesc: 'ملخصات شاملة لشعب البكالوريا (M, SN, LM, LO) مع رسوم بيانية واختبارات.',
+        browseWeb: 'تصفح الدروس',
+        feat1Title: 'توجيه ذكي للطالب',
+        feat1Desc: 'استبيان علمي يحدد المرحلة والشعبة الأنسب.',
+        feat2Title: 'لوحة الرسم التفاعلية',
+        feat2Desc: 'تتبع الحروف ورسم الأشكال والدوال مباشرة.',
+        feat3Title: 'اختبارات فورية',
+        feat3Desc: 'تصحيح تلقائي مع شرح الإجابة الصحيحة.',
+        feat4Title: 'خفيف وسريع',
+        feat4Desc: 'مصمم للعمل بسلاسة على شبكات موريتانيا.',
+        tabRegister: 'إنشاء حساب وتحديد المجال',
+        tabLogin: 'تسجيل الدخول',
+        wiz1Title: 'بيانات ولي الأمر والطالب',
+        wiz1Desc: 'أنشئ حساباً لمتابعة دروس أبنائك، ثم أجب عن الأسئلة لتحديد المجال الأنسب للطالب.',
+        wiz2Title: 'أسئلة تحديد مجال الطالب',
+        wiz2Desc: 'أجب عن الأسئلة الخمسة لتحديد المرحلة والشعبة المناسبة للطالب بدقة.',
+        lblParentName: 'اسم ولي الأمر',
+        lblPhone: 'رقم الهاتف (واتساب)',
+        lblPassword: 'كلمة المرور',
+        lblStudentName: 'اسم الطالب',
+        nextQuestionsBtn: 'التالي: أسئلة تحديد المجال',
+        loginTitle: 'تسجيل دخول ولي الأمر',
+        reassessBtn: 'تحديد المجال',
+        optAllStages: 'الكل',
+        optPrimary: 'الابتدائي',
+        optCollege: 'الإعدادي',
+        optLycee: 'الثانوي',
+        optAllSubjects: 'جميع المواد',
+        optAllGrades: 'جميع الصفوف',
+        selectLessonHint: 'اختر درساً من القائمة لعرض المحتوى التفاعلي والاختبار.',
+        canvasTitle: 'اللوحة التفاعلية',
+        canvasClear: 'مسح',
+        quizTitle: 'اختبار الفهم السريع',
+        tabAbout: 'من نحن',
+        tabPrivacy: 'الخصوصية (+13)',
+        tabTerms: 'الشروط',
+        tabDeletion: 'حذف الحساب',
+        tabSupport: 'التواصل',
+        adminLoginTitle: 'لوحة الإدارة',
+        adminLoginDesc: 'أدخل بيانات الدخول لإدارة الدروس والمحتوى.',
+        apiUrlLabel: 'رابط الخادم',
+        adminTokenLabel: 'رمز الدخول',
+        adminConnectBtn: 'دخول',
+        adminDemoBtn: 'معاينة',
+        adminPanelTitle: 'إدارة الدروس'
+      },
+      fr: {
+        brandName: 'Al-Kafi',
+        navHome: 'Accueil',
+        navLearn: 'Cours',
+        navAccountShort: 'Compte',
+        navLegal: 'À propos',
+        accountBtn: 'Espace Parent',
+        heroBadge: 'Programme Scolaire Mauritanien',
+        heroTitle: 'Plateforme Al-Kafi',
+        heroDesc: 'Une plateforme intelligente permettant aux parents d’orienter leurs enfants et d’accéder aux cours du Primaire, Collège et Lycée avec tableau interactif et quiz corrigés.',
+        heroCtaWizard: 'Créer un compte & Orienter',
+        heroCtaLearn: 'Explorer les cours',
+        wizardCardTag: 'Test d’orientation intelligent',
+        wizardCardTitle: 'Comment orienter votre enfant ?',
+        wizardStep1Hint: 'Création du compte parent et profil de l’élève',
+        wizardStep2Hint: '5 questions rapides sur l’âge, les goûts et le niveau',
+        wizardStep3Hint: 'Personnalisation automatique des cours',
+        startAssessmentNow: 'Commencer l’évaluation',
+        stagesTitle: 'Cycles scolaires & Applications',
+        stagePrimaryTitle: 'Primaire (1AF – 6AF)',
+        stagePrimaryDesc: 'Lecture, écriture, traçage de lettres et calcul mental.',
+        stageCollegeTitle: 'Collège (1AS – 4AS)',
+        stageCollegeDesc: 'Maths, sciences et préparation au BEPC.',
+        stageLyceeTitle: 'Lycée (5ème – 7ème)',
+        stageLyceeDesc: 'Fiches Bac (M, SN, LM, LO) avec graphes et quiz.',
+        browseWeb: 'Voir les cours',
+        feat1Title: 'Orientation intelligente',
+        feat1Desc: 'Questionnaire précis pour la bonne filière.',
+        feat2Title: 'Tableau Interactif',
+        feat2Desc: 'Traçage, géométrie et courbes.',
+        feat3Title: 'Quiz Instantanés',
+        feat3Desc: 'Correction immédiate et explications.',
+        feat4Title: 'Rapide & Léger',
+        feat4Desc: 'Optimisé pour faible bande passante.',
+        tabRegister: 'Créer un compte & Orienter',
+        tabLogin: 'Connexion',
+        wiz1Title: 'Informations Parent & Élève',
+        wiz1Desc: 'Créez un compte puis répondez au questionnaire d’orientation.',
+        wiz2Title: 'Questions d’orientation',
+        wiz2Desc: 'Répondez aux 5 questions pour identifier le cycle adapté.',
+        lblParentName: 'Nom du parent',
+        lblPhone: 'Téléphone (WhatsApp)',
+        lblPassword: 'Mot de passe',
+        lblStudentName: 'Nom de l’élève',
+        nextQuestionsBtn: 'Suivant : Questions',
+        loginTitle: 'Connexion Parent',
+        reassessBtn: 'Orienter',
+        optAllStages: 'Tous',
+        optPrimary: 'Primaire',
+        optCollege: 'Collège',
+        optLycee: 'Lycée',
+        optAllSubjects: 'Matières',
+        optAllGrades: 'Classes',
+        selectLessonHint: 'Sélectionnez une leçon pour afficher le cours et le quiz.',
+        canvasTitle: 'Tableau Interactif',
+        canvasClear: 'Effacer',
+        quizTitle: 'Quiz rapide',
+        tabAbout: 'À propos',
+        tabPrivacy: 'Confidentialité (13+)',
+        tabTerms: 'Conditions',
+        tabDeletion: 'Supprimer',
+        tabSupport: 'Contact',
+        adminLoginTitle: 'Administration',
+        adminLoginDesc: 'Entrez vos identifiants pour gérer les cours.',
+        apiUrlLabel: 'Adresse du serveur',
+        adminTokenLabel: 'Code d’accès',
+        adminConnectBtn: 'Connexion',
+        adminDemoBtn: 'Démo',
+        adminPanelTitle: 'Gestion des Cours'
+      }
+    };
+
+    let lessonsData = [
+      {
+        id: 1,
+        app_level: 'primary',
+        grade: '1AF',
+        stream: '',
+        subject: 'اللغة العربية',
+        week_label: 'الأسبوع 1',
+        title: 'حرف الألف (أ) وحرف الگاف (گ)',
+        title_fr: 'La lettre Alif (أ) et Gaf (گ)',
+        badge_char: 'گ',
+        html_body: '<h3>أهداف الدرس</h3><p>يتعرف التلميذ على رسم ونطق حرف <strong>الألف (أ)</strong> وحرف <strong>الگاف (گ)</strong> في أول ووسط وآخر الكلمة.</p><ul><li>أمثلة: أرنب، أسد، گمر، گلم.</li><li>استخدم لوحة الرسم التفاعلية أدناه لتتبع الحرف بإصبعك.</li></ul>',
+        html_body_fr: '<h3>Objectifs de la leçon</h3><p>L’élève apprend à reconnaître et tracer la lettre <strong>Alif (أ)</strong> et la lettre <strong>Gaf (گ)</strong>.</p><ul><li>Exemples : أرنب، أسد، گمر.</li><li>Utilisez le tableau interactif ci-dessous pour tracer la lettre.</li></ul>',
+        interactive_json: '{"mode":"trace","guideChar":"گ","hintAr":"ارسم حرف الگاف (گ) متبعاً النقاط","hintFr":"Tracez la lettre Gaf (گ) en suivant le modèle"}',
+        is_published: 1
+      },
+      {
+        id: 2,
+        app_level: 'college',
+        grade: '4AS / BEPC',
+        stream: 'BEPC',
+        subject: 'الرياضيات',
+        week_label: 'الأسبوع 3',
+        title: 'مبرهنة فيتاغورس وتطبيقاتها في المثلث القائم',
+        title_fr: 'Théorème de Pythagore et applications',
+        badge_char: '∑',
+        html_body: '<h3>نص المبرهنة</h3><p>في كل مثلث قائم الزاوية، مربع طول الوتر يساوي مجموع مربعي طولي الضلعين القائمين:</p><p dir="ltr" style="font-weight:700;font-size:1.15em;">BC² = AB² + AC²</p><ul><li>مثال تطبيقي: إذا كان AB = 3 cm و AC = 4 cm فإن BC = 5 cm.</li></ul>',
+        html_body_fr: '<h3>Énoncé du théorème</h3><p>Dans un triangle rectangle, le carré de l’hypoténuse est égal à la somme des carrés des deux autres côtés :</p><p style="font-weight:700;font-size:1.15em;">BC² = AB² + AC²</p><ul><li>Exemple : si AB = 3 cm et AC = 4 cm alors BC = 5 cm.</li></ul>',
+        interactive_json: '{"mode":"geometry","shape":"right_triangle","hintAr":"تأمل المثلث القائم 3-4-5 وجرب الرسم الحر","hintFr":"Observez le triangle rectangle 3-4-5"}',
+        is_published: 1
+      },
+      {
+        id: 3,
+        app_level: 'lycee',
+        grade: '7ème',
+        stream: 'Bac M / SN',
+        subject: 'الرياضيات',
+        week_label: 'الأسبوع 5',
+        title: 'دراسة الدوال العددية والنهايات (التحضير للبكالوريا)',
+        title_fr: 'Étude des fonctions numériques et limites (Bac)',
+        badge_char: 'ƒ',
+        html_body: '<h3>مراجعة أساسية للبكالوريا</h3><p>لدراسة تغيرات دالة عددية <strong>f(x)</strong> نتبع المراحل التالية:</p><ol><li>تحديد مجموعة التعريف <strong>D_f</strong>.</li><li>حساب النهايات عند أطراف مجموعة التعريف وتحديد المقاربات.</li><li>حساب الدالة المشتقة <strong>f\'(x)</strong> ودراسة إشارتها.</li></ol>',
+        html_body_fr: '<h3>Révision Baccalauréat</h3><p>Pour étudier les variations d’une fonction numérique <strong>f(x)</strong> :</p><ol><li>Déterminer le domaine de définition <strong>D_f</strong>.</li><li>Calculer les limites aux bornes et identifier les asymptotes.</li><li>Calculer la dérivée <strong>f\'(x)</strong> et dresser le tableau de variations.</li></ol>',
+        interactive_json: '{"mode":"plot","fn":"x^2 - 2x - 1","hintAr":"تمثيل بياني للدالة التربيعية f(x) = x² - 2x - 1","hintFr":"Courbe représentative de f(x) = x² - 2x - 1"}',
+        is_published: 1
+      }
+    ];
+
+    const quizzesByLesson = {
+      1: [{
+        id: 1,
+        question_ar: 'أي كلمة تبدأ بحرف الألف (أ)؟',
+        question_fr: 'Quel mot commence par la lettre Alif (أ) ?',
+        options: [{ ar: 'أسد', fr: 'أسد (Lion)' }, { ar: 'كتاب', fr: 'كتاب (Livre)' }, { ar: 'مدرسة', fr: 'مدرسة (École)' }],
+        correct_index: 0,
+        explanation_ar: 'كلمة أسد تبدأ بحرف الألف المهموز (أ).',
+        explanation_fr: 'Le mot أسد commence bien par la lettre أ.'
+      }],
+      2: [{
+        id: 2,
+        question_ar: 'في مثلث قائم، إذا كان طولا ضلعي الزاوية القائمة 6 و 8، فما طول الوتر؟',
+        question_fr: 'Dans un triangle rectangle de côtés 6 et 8, quelle est la longueur de l’hypoténuse ?',
+        options: [{ ar: '10', fr: '10' }, { ar: '12', fr: '12' }, { ar: '14', fr: '14' }],
+        correct_index: 0,
+        explanation_ar: 'لأن 6² + 8² = 36 + 64 = 100، وجذر 100 يساوي 10.',
+        explanation_fr: 'Car 6² + 8² = 36 + 64 = 100, et √100 = 10.'
+      }],
+      3: [{
+        id: 3,
+        question_ar: 'ما هي مشتقة الدالة f(x) = x² - 2x - 1؟',
+        question_fr: 'Quelle est la dérivée de f(x) = x² - 2x - 1 ?',
+        options: [{ ar: '2x - 2', fr: '2x - 2' }, { ar: 'x² - 2', fr: 'x² - 2' }, { ar: '2x + 1', fr: '2x + 1' }],
+        correct_index: 0,
+        explanation_ar: 'مشتقة x² هي 2x ومشتقة -2x هي -2 ومشتقة الثابت 0.',
+        explanation_fr: 'La dérivée de x² est 2x, celle de -2x est -2 et celle de -1 est 0.'
+      }]
+    };
+
+    let savedAccount = null;
+    try {
+      const raw = safeStorage.get('alkafi_parent_account');
+      if (raw) savedAccount = JSON.parse(raw);
+    } catch {}
+
+    let state = {
+      lang: safeStorage.get('alkafi_lang', 'ar'),
+      theme: safeStorage.get('alkafi_theme', 'light'),
+      route: 'home',
+      legalTab: 'about',
+      activeStage: 'all',
+      activeLessonId: null,
+      fontSize: 16,
+      apiBaseUrl: safeStorage.get('alkafi_api_url', ''),
+      adminToken: safeStorage.get('alkafi_admin_token', ''),
+      adminLoggedIn: false,
+      account: savedAccount,
+      activeStudentIdx: 0
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    function applyTheme() {
+      const html = document.documentElement;
+      const moon = document.getElementById('iconMoon');
+      const sun = document.getElementById('iconSun');
+      if (state.theme === 'dark') {
+        html.classList.add('dark');
+        moon.classList.add('hidden');
+        sun.classList.remove('hidden');
+      } else {
+        html.classList.remove('dark');
+        moon.classList.remove('hidden');
+        sun.classList.add('hidden');
+      }
+      if (state.activeLessonId) drawCanvasBackground();
+    }
+
+    function applyLang() {
+      const html = document.documentElement;
+      html.lang = state.lang;
+      html.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('langToggle').textContent = state.lang === 'ar' ? 'FR' : 'AR';
+      document.getElementById('searchInput').placeholder = state.lang === 'ar' ? 'ابحث عن درس...' : 'Rechercher une leçon...';
+
+      const dict = I18N[state.lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      renderAccountBar();
+      renderLessonsList();
+      if (state.activeLessonId) openLesson(state.activeLessonId);
+      renderLegalTab(state.legalTab);
+    }
+
+    function renderAccountBar() {
+      const bar = document.getElementById('activeStudentBar');
+      const btnLabel = document.getElementById('headerAccountLabel');
+      const logoutBtn = document.getElementById('logoutAccountBtn');
+      if (!state.account || !state.account.students || state.account.students.length === 0) {
+        bar.classList.add('hidden');
+        btnLabel.textContent = I18N[state.lang].accountBtn;
+        logoutBtn.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      logoutBtn.classList.remove('hidden');
+      const st = state.account.students[state.activeStudentIdx] || state.account.students[0];
+      const stageNames = {
+        primary: state.lang === 'ar' ? 'الابتدائي' : 'Primaire',
+        college: state.lang === 'ar' ? 'الإعدادي' : 'Collège',
+        lycee: state.lang === 'ar' ? 'الثانوي' : 'Lycée'
+      };
+      document.getElementById('barStudentInfo').textContent = `${st.student_name} • ${stageNames[st.assigned_app_level]} (${st.assigned_grade})`;
+      btnLabel.textContent = st.student_name;
+
+      const sw = document.getElementById('studentSwitcher');
+      sw.innerHTML = state.account.students.map((s, idx) =>
+        `<option value="${idx}" ${idx === state.activeStudentIdx ? 'selected' : ''}>${s.student_name} (${s.assigned_grade})</option>`
+      ).join('');
+    }
+
+    function navigate(route) {
+      state.route = route;
+      ['home', 'account', 'learn', 'legal', 'admin'].forEach(r => {
+        const sec = document.getElementById(`view-${r}`);
+        if (sec) sec.classList.toggle('hidden', r !== route);
+      });
+      document.querySelectorAll('.nav-pill').forEach(btn => {
+        const active = btn.getAttribute('data-route') === route;
+        btn.classList.toggle('bg-white', active);
+        btn.classList.toggle('dark:bg-slate-900', active);
+        btn.classList.toggle('text-brand-600', active);
+        btn.classList.toggle('shadow-sm', active);
+      });
+      document.querySelectorAll('.mobile-tab').forEach(btn => {
+        const active = btn.getAttribute('data-route') === route;
+        btn.classList.toggle('text-brand-600', active);
+        btn.classList.toggle('dark:text-brand-400', active);
+        btn.classList.toggle('text-slate-500', !active);
+      });
+      if (route === 'learn') {
+        populateFilterOptions();
+        setStagePill(state.activeStage);
+      }
+      if (route === 'legal') renderLegalTab(state.legalTab);
+      if (route === 'admin') renderAdminView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setStagePill(stage) {
+      state.activeStage = stage;
+      document.querySelectorAll('.stage-pill').forEach(p => {
+        const active = p.getAttribute('data-stage-pill') === stage;
+        p.classList.toggle('bg-brand-600', active);
+        p.classList.toggle('text-white', active);
+        p.classList.toggle('bg-slate-100', !active);
+        p.classList.toggle('dark:bg-slate-800', !active);
+      });
+      renderLessonsList();
+    }
+
+    function setWizardStep(step) {
+      [1, 2, 3].forEach(n => document.getElementById(`wizStep${n}`).classList.toggle('hidden', n !== step));
+      document.getElementById('wizardStepIndicator').textContent = `الخطوة ${step} من 3`;
+      document.getElementById('wizardProgressBar').style.width = `${step * 33.33}%`;
+    }
+
+    function computeRecommendedTrack() {
+      const ageGroup = document.querySelector('input[name="qAge"]:checked').value;
+      const curGrade = document.getElementById('qCurrentGrade').value;
+      const interest = document.querySelector('input[name="qInterest"]:checked').value;
+      const goal = document.querySelector('input[name="qGoal"]:checked').value;
+      const level = document.querySelector('input[name="qLevel"]:checked').value;
+
+      let stage = ageGroup, grade = curGrade, stream = '', reason = '';
+
+      if (goal === 'bac' || ['5ème', '6ème', '7ème'].includes(curGrade) || ageGroup === 'lycee') {
+        stage = 'lycee';
+        if (!['5ème', '6ème', '7ème'].includes(grade)) grade = '7ème';
+        if (interest === 'math') {
+          stream = 'Bac M';
+          reason = 'بناءً على الفئة العمرية وميول الطالب للرياضيات والفيزياء، تم توجيهه إلى شعبة الرياضيات (Bac M).';
+        } else if (interest === 'science') {
+          stream = 'Bac SN';
+          reason = 'بناءً على اهتمام الطالب بالعلوم الطبيعية، تم توجيهه إلى شعبة العلوم الطبيعية (Bac SN).';
+        } else {
+          stream = level === 'advanced' ? 'Bac LM' : 'Bac LO';
+          reason = 'بناءً على ميول الطالب الأدبية واللغوية، تم توجيهه إلى شعبة الآداب (Bac LM / LO).';
+        }
+      } else if (goal === 'bepc' || ['1AS', '2AS', '3AS', '4AS / BEPC'].includes(curGrade) || ageGroup === 'college') {
+        stage = 'college';
+        if (!['1AS', '2AS', '3AS', '4AS / BEPC'].includes(grade)) grade = goal === 'bepc' ? '4AS / BEPC' : '1AS';
+        stream = grade.includes('4AS') ? 'BEPC' : '';
+        reason = 'تناسب هذه المرحلة بناء المهارات العلمية واللغوية والتحضير لشهادة ختم الدروس الإعدادية.';
+      } else {
+        stage = 'primary';
+        if (!['1AF', '2AF', '3AF', '4AF', '5AF', '6AF'].includes(grade)) grade = goal === 'concours' ? '6AF' : '1AF';
+        stream = goal === 'concours' ? 'Concours 6AF' : '';
+        reason = 'تركز هذه المرحلة على التأسيس المتين في القراءة والكتابة والعمليات الحسابية.';
+      }
+
+      const stageLabel = stage === 'primary' ? 'التعليم الابتدائي' : stage === 'college' ? 'التعليم الإعدادي' : 'التعليم الثانوي';
+      document.getElementById('recTitle').textContent = `${stageLabel} — ${grade}${stream ? ' (' + stream + ')' : ''}`;
+      document.getElementById('recReason').textContent = reason;
+      document.getElementById('finalStage').value = stage;
+      document.getElementById('finalGrade').value = grade;
+      document.getElementById('finalStream').value = stream;
+    }
+
+    async function syncFromLiveApiIfConfigured() {
+      const base = (state.apiBaseUrl || '').trim().replace(/\/+$/, '');
+      if (!base.startsWith('https://')) return;
+      try {
+        const res = await fetch(`${base}/api/lessons`);
+        if (!res.ok) throw new Error('API error');
+        const data = await res.json();
+        if (data.ok && Array.isArray(data.lessons) && data.lessons.length > 0) {
+          lessonsData = data.lessons;
+          populateFilterOptions();
+          renderLessonsList();
+        }
+      } catch {}
+    }
+
+    function populateFilterOptions() {
+      const published = lessonsData.filter(l => Number(l.is_published) === 1);
+      const subjects = [...new Set(published.map(l => l.subject))];
+      const grades = [...new Set(published.map(l => l.stream ? `${l.grade} (${l.stream})` : l.grade))];
+
+      const subSel = document.getElementById('filterSubject');
+      const curSub = subSel.value;
+      subSel.innerHTML = `<option value="all">${I18N[state.lang].optAllSubjects}</option>` +
+        subjects.map(s => `<option value="${s}">${s}</option>`).join('');
+      if (subjects.includes(curSub)) subSel.value = curSub;
+
+      const grSel = document.getElementById('filterGrade');
+      const curGr = grSel.value;
+      grSel.innerHTML = `<option value="all">${I18N[state.lang].optAllGrades}</option>` +
+        grades.map(g => `<option value="${g}">${g}</option>`).join('');
+      if (grades.includes(curGr)) grSel.value = curGr;
+    }
+
+    function renderLessonsList() {
+      const stage = state.activeStage;
+      const subject = document.getElementById('filterSubject').value;
+      const grade = document.getElementById('filterGrade').value;
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+
+      const filtered = lessonsData.filter(l => {
+        if (Number(l.is_published) !== 1) return false;
+        if (stage !== 'all' && l.app_level !== stage) return false;
+        if (subject !== 'all' && l.subject !== subject) return false;
+        const gLabel = l.stream ? `${l.grade} (${l.stream})` : l.grade;
+        if (grade !== 'all' && gLabel !== grade) return false;
+        if (q) {
+          const hay = `${l.title} ${l.title_fr} ${l.subject} ${l.grade}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const listEl = document.getElementById('lessonsList');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="card-surface rounded-2xl p-6 text-center text-xs sm:text-sm text-slate-500">${state.lang === 'ar' ? 'لا توجد دروس مطابقة للبحث.' : 'Aucune leçon trouvée.'}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(l => {
+        const active = state.activeLessonId === l.id;
+        const title = state.lang === 'fr' && l.title_fr ? l.title_fr : l.title;
+        return `
+          <button type="button" data-lesson-id="${l.id}" class="lesson-item w-full text-start card-surface rounded-2xl p-3.5 flex items-center gap-3 transition-all hover:border-brand-500 ${active ? 'ring-2 ring-brand-500 border-brand-500' : ''}">
+            <div class="w-10 h-10 rounded-xl bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-brand-400 flex items-center justify-center font-extrabold text-base shrink-0">${l.badge_char || 'ك'}</div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                <span>${l.subject}</span>
+                <span>•</span>
+                <span>${l.grade}${l.stream ? ' - ' + l.stream : ''}</span>
+              </div>
+              <div class="font-bold text-xs sm:text-sm truncate mt-0.5">${title}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('.lesson-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openLesson(Number(btn.getAttribute('data-lesson-id')));
+          if (window.innerWidth < 1024) {
+            document.getElementById('lessonReaderCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+      });
+    }
+
+    let currentInteractiveConfig = { mode: 'trace', guideChar: 'گ' };
+    let isDrawing = false;
+
+    function openLesson(id) {
+      const lesson = lessonsData.find(l => l.id === id);
+      if (!lesson) return;
+      state.activeLessonId = id;
+      renderLessonsList();
+
+      document.getElementById('readerEmpty').classList.add('hidden');
+      document.getElementById('readerContent').classList.remove('hidden');
+
+      const stageNames = {
+        primary: state.lang === 'ar' ? 'الابتدائي' : 'Primaire',
+        college: state.lang === 'ar' ? 'الإعدادي' : 'Collège',
+        lycee: state.lang === 'ar' ? 'الثانوي' : 'Lycée'
+      };
+      document.getElementById('rStageBadge').textContent = stageNames[lesson.app_level] || lesson.app_level;
+      document.getElementById('rGradeBadge').textContent = lesson.stream ? `${lesson.grade} (${lesson.stream})` : lesson.grade;
+      document.getElementById('rWeekBadge').textContent = lesson.week_label || '';
+      document.getElementById('rTitle').textContent = state.lang === 'fr' && lesson.title_fr ? lesson.title_fr : lesson.title;
+      document.getElementById('rHtmlBody').innerHTML = state.lang === 'fr' && lesson.html_body_fr ? lesson.html_body_fr : lesson.html_body;
+      document.getElementById('rHtmlBody').style.fontSize = `${state.fontSize}px`;
+
+      try {
+        currentInteractiveConfig = JSON.parse(lesson.interactive_json || '{}');
+      } catch {
+        currentInteractiveConfig = { mode: 'trace', guideChar: lesson.badge_char || 'گ' };
+      }
+
+      const hint = state.lang === 'fr'
+        ? (currentInteractiveConfig.hintFr || 'Zone de dessin interactive')
+        : (currentInteractiveConfig.hintAr || 'ارسم أو تتبع الشكل على اللوحة');
+      document.getElementById('canvasHint').textContent = hint;
+
+      resizeAndInitCanvas();
+      renderQuizForLesson(id);
+    }
+
+    function resizeAndInitCanvas() {
+      const canvas = document.getElementById('interactiveCanvas');
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = Math.max(280, Math.floor(rect.width));
+      canvas.height = Math.max(190, Math.floor(rect.height));
+      drawCanvasBackground();
+    }
+
+    function drawCanvasBackground() {
+      const canvas = document.getElementById('interactiveCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      const isDark = document.documentElement.classList.contains('dark');
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.06)';
+      ctx.lineWidth = 1;
+      for (let x = 24; x < w; x += 24) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+      for (let y = 24; y < h; y += 24) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+      const mode = currentInteractiveConfig.mode || 'trace';
+      if (mode === 'trace') {
+        ctx.save();
+        ctx.fillStyle = isDark ? 'rgba(255,255,255,0.14)' : 'rgba(5,150,105,0.16)';
+        ctx.font = 'bold 110px Cairo, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(currentInteractiveConfig.guideChar || 'گ', w / 2, h / 2 + 6);
+        ctx.restore();
+      } else if (mode === 'geometry') {
+        ctx.save();
+        ctx.strokeStyle = '#059669'; ctx.lineWidth = 2.5;
+        const x0 = w * 0.35, y0 = h * 0.78, x1 = x0 + 130, y1 = y0, x2 = x0, y2 = y0 - 95;
+        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.lineTo(x2, y2); ctx.closePath(); ctx.stroke();
+        ctx.strokeRect(x0, y0 - 12, 12, 12);
+        ctx.fillStyle = isDark ? '#e2e8f0' : '#1e293b';
+        ctx.font = 'bold 11px Inter, sans-serif';
+        ctx.fillText('AB = 3', x0 - 44, (y0 + y2) / 2);
+        ctx.fillText('AC = 4', (x0 + x1) / 2 - 16, y0 + 16);
+        ctx.fillText('BC = 5', (x1 + x2) / 2 + 6, (y1 + y2) / 2 - 6);
+        ctx.restore();
+      } else if (mode === 'plot') {
+        ctx.save();
+        const cx = w / 2, cy = h * 0.65;
+        ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.35)' : 'rgba(15,23,42,0.35)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.stroke();
+        ctx.strokeStyle = '#059669'; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        const scale = 20;
+        for (let px = 0; px <= w; px += 2) {
+          const x = (px - cx) / scale;
+          const y = x * x - 2 * x - 1;
+          const py = cy - y * scale;
+          if (px === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    function setupCanvasEvents() {
+      const canvas = document.getElementById('interactiveCanvas');
+      const ctx = canvas.getContext('2d');
+      const getPos = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - rect.left, y: clientY - rect.top };
+      };
+      const start = (e) => { isDrawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
+      const move = (e) => {
+        if (!isDrawing) return;
+        e.preventDefault();
+        const p = getPos(e);
+        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.lineTo(p.x, p.y); ctx.stroke();
+      };
+      const end = () => { isDrawing = false; };
+      canvas.addEventListener('mousedown', start);
+      canvas.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', end);
+      canvas.addEventListener('touchstart', start, { passive: true });
+      canvas.addEventListener('touchmove', move, { passive: false });
+      window.addEventListener('touchend', end);
+      document.getElementById('canvasResetBtn').addEventListener('click', drawCanvasBackground);
+    }
+
+    function renderQuizForLesson(lessonId) {
+      const container = document.getElementById('quizContainer');
+      const items = quizzesByLesson[lessonId] || [];
+      if (items.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-500">${state.lang === 'ar' ? 'لا توجد أسئلة مضافة لهذا الدرس بعد.' : 'Aucun quiz pour cette leçon.'}</p>`;
+        return;
+      }
+      container.innerHTML = items.map((q, qi) => {
+        const qText = state.lang === 'fr' && q.question_fr ? q.question_fr : q.question_ar;
+        return `
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-700 p-3.5 space-y-2.5" data-quiz-idx="${qi}">
+            <p class="font-bold text-xs sm:text-sm">${qText}</p>
+            <div class="space-y-1.5">
+              ${q.options.map((opt, oi) => `
+                <button type="button" data-q="${qi}" data-o="${oi}" class="qcm-opt w-full text-start px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                  ${state.lang === 'fr' && opt.fr ? opt.fr : opt.ar}
+                </button>
+              `).join('')}
+            </div>
+            <div class="qcm-feedback hidden text-xs font-bold p-2.5 rounded-xl"></div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.qcm-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qi = Number(btn.getAttribute('data-q'));
+          const oi = Number(btn.getAttribute('data-o'));
+          const q = items[qi];
+          const card = container.querySelector(`[data-quiz-idx="${qi}"]`);
+          const fb = card.querySelector('.qcm-feedback');
+          const isCorrect = oi === q.correct_index;
+          fb.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-800', 'bg-rose-100', 'text-rose-800');
+          if (isCorrect) {
+            fb.classList.add('bg-emerald-100', 'text-emerald-800');
+            fb.textContent = (state.lang === 'ar' ? 'إجابة صحيحة: ' : 'Bonne réponse : ') + (state.lang === 'fr' ? q.explanation_fr : q.explanation_ar);
+          } else {
+            fb.classList.add('bg-rose-100', 'text-rose-800');
+            fb.textContent = state.lang === 'ar' ? 'حاول مرة أخرى.' : 'Réessayez.';
+          }
+        });
+      });
+    }
+
+    function renderLegalTab(tab) {
+      state.legalTab = tab;
+      document.querySelectorAll('.legal-tab').forEach(b => {
+        const active = b.getAttribute('data-legal-tab') === tab;
+        b.classList.toggle('bg-brand-600', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('bg-slate-100', !active);
+        b.classList.toggle('dark:bg-slate-800', !active);
+      });
+      const el = document.getElementById('legalContent');
+      const isFr = state.lang === 'fr';
+
+      if (tab === 'about') {
+        el.innerHTML = isFr
+          ? `<h3 class="text-base sm:text-lg font-extrabold">À propos d’Al-Kafi Mauritania</h3><p>Al-Kafi est une plateforme éducative mauritanienne dédiée à la réussite scolaire du Primaire, Collège et Lycée.</p>`
+          : `<h3 class="text-base sm:text-lg font-extrabold">من نحن — الكافي موريتانيا</h3><p>منصة تعليمية موريتانية رائدة تهدف إلى تمكين التلاميذ والطلاب في المراحل الابتدائية والإعدادية والثانوية من خلال دروس تفاعلية خفيفة ومتوافقة مع المنهاج الوطني الموريتاني.</p>`;
+      } else if (tab === 'privacy') {
+        el.innerHTML = isFr
+          ? `<h3 class="text-base sm:text-lg font-extrabold">Politique de confidentialité (13+)</h3><p>Nous respectons la vie privée des apprenants. Aucune donnée sensible n'est vendue à des tiers. Contact : <a href="mailto:support@alkafi.com" class="text-brand-600 font-bold">support@alkafi.com</a>.</p>`
+          : `<h3 class="text-base sm:text-lg font-extrabold">سياسة الخصوصية (+13)</h3><p>تحترم منصة الكافي خصوصية الطلاب وأولياء الأمور. لا يتم بيع أي بيانات شخصية، وتُحفظ تفضيلات اللغة والمظهر محلياً على جهازك. للاستفسار: <a href="mailto:support@alkafi.com" class="text-brand-600 font-bold">support@alkafi.com</a>.</p>`;
+      } else if (tab === 'terms') {
+        el.innerHTML = isFr
+          ? `<h3 class="text-base sm:text-lg font-extrabold">Conditions générales d’utilisation</h3><p>Le contenu pédagogique d’Al-Kafi est destiné à un usage éducatif personnel.</p>`
+          : `<h3 class="text-base sm:text-lg font-extrabold">الشروط والأحكام</h3><p>جميع الدروس والاختبارات على منصة الكافي مخصصة للاستخدام التعليمي الشخصي للطلاب في موريتانيا.</p>`;
+      } else if (tab === 'deletion') {
+        el.innerHTML = `
+          <h3 class="text-base sm:text-lg font-extrabold">${isFr ? 'Demande de suppression de compte' : 'طلب حذف الحساب والبيانات'}</h3>
+          <p class="text-slate-600 dark:text-slate-400">${isFr ? 'Vous pouvez demander la suppression complète de votre compte et de vos données :' : 'يمكنك تقديم طلب حذف حسابك وبياناتك نهائياً:'}</p>
+          <form id="deletionForm" class="max-w-md space-y-3 pt-1">
+            <input id="delIdentifier" required placeholder="${isFr ? 'Email ou numéro de téléphone' : 'البريد الإلكتروني أو رقم الهاتف'}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs sm:text-sm" />
+            <select id="delApp" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs sm:text-sm">
+              <option value="all">${isFr ? 'Toutes les applications Al-Kafi' : 'جميع تطبيقات الكافي'}</option>
+              <option value="primary">الابتدائي</option>
+              <option value="college">الإعدادي</option>
+              <option value="lycee">الثانوي</option>
+            </select>
+            <textarea id="delReason" rows="2" placeholder="${isFr ? 'Motif (optionnel)' : 'السبب (اختياري)'}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs sm:text-sm"></textarea>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">${isFr ? 'Envoyer la demande' : 'إرسال طلب الحذف'}</button>
+          </form>
+        `;
+        document.getElementById('deletionForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const identifier = document.getElementById('delIdentifier').value.trim();
+          const app_level = document.getElementById('delApp').value;
+          const reason = document.getElementById('delReason').value.trim();
+          const base = (state.apiBaseUrl || '').trim().replace(/\/+$/, '');
+          if (base.startsWith('https://')) {
+            try {
+              await fetch(`${base}/api/account-deletion`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ identifier, app_level, reason })
+              });
+            } catch {}
+          }
+          e.target.reset();
+          showToast(isFr ? 'Demande enregistrée avec succès.' : 'تم استلام طلب حذف الحساب بنجاح.');
+        });
+      } else if (tab === 'support') {
+        el.innerHTML = `
+          <h3 class="text-base sm:text-lg font-extrabold">${isFr ? 'Support & Contact officiel' : 'الدعم الفني والتواصل الرسمي'}</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <a href="mailto:support@alkafi.com" class="card-surface rounded-2xl p-4 flex items-center gap-3 hover:border-brand-500 transition-colors">
+              <div class="w-10 h-10 rounded-xl bg-brand-50 dark:bg-brand-900/30 text-brand-600 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+              </div>
+              <div>
+                <div class="text-[11px] text-slate-500">${isFr ? 'Email officiel' : 'البريد الإلكتروني'}</div>
+                <div class="font-bold text-xs sm:text-sm">support@alkafi.com</div>
+              </div>
+            </a>
+            <a href="https://wa.me/22237239866" target="_blank" rel="noopener noreferrer" class="card-surface rounded-2xl p-4 flex items-center gap-3 hover:border-brand-500 transition-colors">
+              <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              </div>
+              <div>
+                <div class="text-[11px] text-slate-500">${isFr ? 'WhatsApp Support' : 'واتساب الدعم الفني'}</div>
+                <div class="font-bold text-xs sm:text-sm" dir="ltr">+22237239866</div>
+              </div>
+            </a>
+          </div>
+        `;
+      }
+    }
+
+    function renderAdminView() {
+      const loginCard = document.getElementById('adminLoginCard');
+      const ws = document.getElementById('adminWorkspace');
+      if (!state.adminLoggedIn) {
+        loginCard.classList.remove('hidden');
+        ws.classList.add('hidden');
+        document.getElementById('adminApiUrl').value = state.apiBaseUrl || '';
+        return;
+      }
+      loginCard.classList.add('hidden');
+      ws.classList.remove('hidden');
+
+      const pubCount = lessonsData.filter(l => Number(l.is_published) === 1).length;
+      document.getElementById('adminStatusLine').textContent = `إجمالي الدروس: ${lessonsData.length} • المنشورة: ${pubCount} • المسودات: ${lessonsData.length - pubCount}`;
+
+      const list = document.getElementById('adminLessonsList');
+      list.innerHTML = lessonsData.map(l => `
+        <div class="card-surface rounded-2xl p-4 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-[11px] font-bold text-brand-600 dark:text-brand-400">${l.app_level} • ${l.grade} • ${l.subject}</div>
+              <div class="font-bold text-sm mt-0.5">${l.title}</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${Number(l.is_published) === 1 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'}">
+              ${Number(l.is_published) === 1 ? 'منشور' : 'مخفي'}
+            </span>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" data-toggle-pub="${l.id}" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800">
+              ${Number(l.is_published) === 1 ? 'إخفاء' : 'نشر'}
+            </button>
+            <button type="button" data-edit-lesson="${l.id}" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800">تعديل</button>
+            <button type="button" data-del-lesson="${l.id}" class="px-3 py-1.5 rounded-xl text-rose-600 border border-rose-200 dark:border-rose-900/50 text-xs font-bold hover:bg-rose-50 dark:hover:bg-rose-950/30">حذف</button>
+          </div>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('[data-toggle-pub]').forEach(btn => btn.addEventListener('click', () => togglePublish(Number(btn.getAttribute('data-toggle-pub')))));
+      list.querySelectorAll('[data-edit-lesson]').forEach(btn => btn.addEventListener('click', () => startEditLesson(Number(btn.getAttribute('data-edit-lesson')))));
+      list.querySelectorAll('[data-del-lesson]').forEach(btn => btn.addEventListener('click', () => deleteLesson(Number(btn.getAttribute('data-del-lesson')))));
+    }
+
+    async function togglePublish(id) {
+      const l = lessonsData.find(x => x.id === id);
+      if (!l) return;
+      const next = Number(l.is_published) === 1 ? 0 : 1;
+      l.is_published = next;
+      const base = (state.apiBaseUrl || '').trim().replace(/\/+$/, '');
+      if (base.startsWith('https://') && state.adminToken) {
+        try {
+          await fetch(`${base}/api/admin/lessons/${id}/publish`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${state.adminToken}` },
+            body: JSON.stringify({ is_published: next })
+          });
+        } catch {}
+      }
+      renderAdminView();
+      showToast(next === 1 ? 'تم نشر الدرس فوراً' : 'تم إخفاء الدرس');
+    }
+
+    function startEditLesson(id) {
+      const l = lessonsData.find(x => x.id === id);
+      if (!l) return;
+      document.getElementById('adminLessonForm').classList.remove('hidden');
+      document.getElementById('formHeading').textContent = 'تعديل الدرس';
+      document.getElementById('editLessonId').value = l.id;
+      document.getElementById('fAppLevel').value = l.app_level;
+      document.getElementById('fGrade').value = l.grade;
+      document.getElementById('fStream').value = l.stream || '';
+      document.getElementById('fSubject').value = l.subject;
+      document.getElementById('fWeek').value = l.week_label || '';
+      document.getElementById('fTitle').value = l.title;
+      document.getElementById('fTitleFr').value = l.title_fr || '';
+      document.getElementById('fHtml').value = l.html_body;
+      document.getElementById('fHtmlFr').value = l.html_body_fr || '';
+      document.getElementById('fPublished').checked = Number(l.is_published) === 1;
+    }
+
+    async function deleteLesson(id) {
+      lessonsData = lessonsData.filter(x => x.id !== id);
+      const base = (state.apiBaseUrl || '').trim().replace(/\/+$/, '');
+      if (base.startsWith('https://') && state.adminToken) {
+        try {
+          await fetch(`${base}/api/admin/lessons/${id}`, {
+            method: 'DELETE',
+            headers: { 'Authorization': `Bearer ${state.adminToken}` }
+          });
+        } catch {}
+      }
+      renderAdminView();
+      showToast('تم حذف الدرس');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme();
+      applyLang();
+      setupCanvasEvents();
+      syncFromLiveApiIfConfigured();
+
+      document.getElementById('logoBtn').addEventListener('click', () => navigate('home'));
+      document.getElementById('heroStartBtn').addEventListener('click', () => navigate('learn'));
+      document.getElementById('heroWizardBtn').addEventListener('click', () => { setWizardStep(1); navigate('account'); });
+      document.getElementById('heroCardStartBtn').addEventListener('click', () => { setWizardStep(1); navigate('account'); });
+      document.getElementById('headerAccountBtn').addEventListener('click', () => navigate('account'));
+      document.getElementById('reassessBtn').addEventListener('click', () => { setWizardStep(2); navigate('account'); });
+      document.getElementById('barAddStudentBtn').addEventListener('click', () => { setWizardStep(1); navigate('account'); });
+
+      document.getElementById('studentSwitcher').addEventListener('change', (e) => {
+        state.activeStudentIdx = Number(e.target.value);
+        const st = state.account.students[state.activeStudentIdx];
+        if (st) {
+          renderAccountBar();
+          setStagePill(st.assigned_app_level);
+        }
+      });
+
+      document.querySelectorAll('[data-route]').forEach(btn => {
+        btn.addEventListener('click', () => navigate(btn.getAttribute('data-route')));
+      });
+
+      document.querySelectorAll('[data-stage-pill]').forEach(pill => {
+        pill.addEventListener('click', () => setStagePill(pill.getAttribute('data-stage-pill')));
+      });
+
+      document.querySelectorAll('[data-open-stage]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeStage = btn.getAttribute('data-open-stage');
+          navigate('learn');
+        });
+      });
+
+      document.querySelectorAll('[data-legal-tab]').forEach(btn => {
+        btn.addEventListener('click', () => renderLegalTab(btn.getAttribute('data-legal-tab')));
+      });
+
+      document.getElementById('tabRegisterBtn').addEventListener('click', () => {
+        document.getElementById('registerWizardBox').classList.remove('hidden');
+        document.getElementById('loginBox').classList.add('hidden');
+        document.getElementById('tabRegisterBtn').classList.add('bg-brand-600', 'text-white');
+        document.getElementById('tabLoginBtn').classList.remove('bg-brand-600', 'text-white');
+        document.getElementById('tabLoginBtn').classList.add('bg-slate-100', 'dark:bg-slate-800');
+      });
+      document.getElementById('tabLoginBtn').addEventListener('click', () => {
+        document.getElementById('loginBox').classList.remove('hidden');
+        document.getElementById('registerWizardBox').classList.add('hidden');
+        document.getElementById('tabLoginBtn').classList.add('bg-brand-600', 'text-white');
+        document.getElementById('tabRegisterBtn').classList.remove('bg-brand-600', 'text-white');
+        document.getElementById('tabRegisterBtn').classList.add('bg-slate-100', 'dark:bg-slate-800');
+      });
+
+      document.getElementById('toStep2Btn').addEventListener('click', () => {
+        const pName = document.getElementById('regParentName').value.trim();
+        const phone = document.getElementById('regPhone').value.trim();
+        const sName = document.getElementById('regStudentName').value.trim();
+        if (!pName || !phone || !sName) {
+          showToast(state.lang === 'ar' ? 'يرجى إدخال اسم ولي الأمر ورقم الهاتف واسم الطالب' : 'Veuillez remplir les champs obligatoires');
+          return;
+        }
+        setWizardStep(2);
+      });
+      document.getElementById('backToStep1Btn').addEventListener('click', () => setWizardStep(1));
+      document.getElementById('calculateTrackBtn').addEventListener('click', () => {
+        computeRecommendedTrack();
+        setWizardStep(3);
+      });
+      document.getElementById('backToStep2Btn').addEventListener('click', () => setWizardStep(2));
+
+      document.getElementById('finishRegisterBtn').addEventListener('click', async () => {
+        const parent_name = document.getElementById('regParentName').value.trim() || (state.account ? state.account.parent_name : 'ولي الأمر');
+        const phone = document.getElementById('regPhone').value.trim() || (state.account ? state.account.phone : '+22200000000');
+        const password = document.getElementById('regPassword').value.trim() || '123456';
+        const student_name = document.getElementById('regStudentName').value.trim() || 'الطالب';
+
+        const student = {
+          student_name,
+          assigned_app_level: document.getElementById('finalStage').value,
+          assigned_grade: document.getElementById('finalGrade').value.trim(),
+          assigned_stream: document.getElementById('finalStream').value.trim()
+        };
+
+        if (state.account && state.account.phone === phone) {
+          state.account.students.push(student);
+          state.activeStudentIdx = state.account.students.length - 1;
+        } else {
+          state.account = { parent_name, phone, students: [student] };
+          state.activeStudentIdx = 0;
+        }
+        safeStorage.set('alkafi_parent_account', JSON.stringify(state.account));
+
+        const base = (state.apiBaseUrl || '').trim().replace(/\/+$/, '');
+        if (base.startsWith('https://')) {
+          try {
+            await fetch(`${base}/api/auth/register`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ parent_name, phone, password, student })
+            });
+          } catch {}
+        }
+
+        renderAccountBar();
+        state.activeStage = student.assigned_app_level;
+        navigate('learn');
+        showToast(state.lang === 'ar' ? `تم حفظ حساب ${student_name} وتخصيص الدروس` : `Profil de ${student_name} activé`);
+      });
+
+      document.getElementById('doLoginBtn').addEventListener('click', async () => {
+        const phone = document.getElementById('loginPhone').value.trim();
+        const password = document.getElementById('loginPassword').value.trim();
+        if (!phone || !password) { showToast('أدخل رقم الهاتف وكلمة المرور'); return; }
+        const base = (state.apiBaseUrl || '').trim().replace(/\/+$/, '');
+        if (base.startsWith('https://')) {
+          try {
+            const res = await fetch(`${base}/api/auth/login`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ phone, password })
+            });
+            const data = await res.json();
+            if (res.ok && data.ok) {
+              state.account = { ...data.parent, students: data.students };
+              state.activeStudentIdx = 0;
+              safeStorage.set('alkafi_parent_account', JSON.stringify(state.account));
+              renderAccountBar();
+              navigate('learn');
+              showToast('تم تسجيل الدخول بنجاح');
+              return;
+            }
+          } catch {}
+        }
+        if (state.account && state.account.phone === phone) {
+          renderAccountBar();
+          navigate('learn');
+          showToast('تم تسجيل الدخول');
+        } else {
+          showToast('يرجى إنشاء حساب أولاً');
+        }
+      });
+
+      document.getElementById('logoutAccountBtn').addEventListener('click', () => {
+        state.account = null;
+        safeStorage.remove('alkafi_parent_account');
+        renderAccountBar();
+        showToast('تم تسجيل الخروج');
+      });
+
+      document.getElementById('langToggle').addEventListener('click', () => {
+        state.lang = state.lang === 'ar' ? 'fr' : 'ar';
+        safeStorage.set('alkafi_lang', state.lang);
+        applyLang();
+      });
+
+      document.getElementById('themeToggle').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        safeStorage.set('alkafi_theme', state.theme);
+        applyTheme();
+      });
+
+      ['filterSubject', 'filterGrade'].forEach(id => {
+        document.getElementById(id).addEventListener('change', renderLessonsList);
+      });
+      document.getElementById('searchInput').addEventListener('input', renderLessonsList);
+
+      document.getElementById('fontIncBtn').addEventListener('click', () => {
+        state.fontSize = Math.min(24, state.fontSize + 2);
+        document.getElementById('rHtmlBody').style.fontSize = `${state.fontSize}px`;
+      });
+      document.getElementById('fontDecBtn').addEventListener('click', () => {
+        state.fontSize = Math.max(13, state.fontSize - 2);
+        document.getElementById('rHtmlBody').style.fontSize = `${state.fontSize}px`;
+      });
+
+      let copyTaps = 0;
+      document.getElementById('footerCopy').addEventListener('click', () => {
+        copyTaps++;
+        if (copyTaps >= 5) { copyTaps = 0; navigate('admin'); }
+      });
+      window.addEventListener('hashchange', () => {
+        if (window.location.hash === '#/admin') navigate('admin');
+      });
+
+      document.getElementById('adminLoginBtn').addEventListener('click', async () => {
+        const apiUrl = document.getElementById('adminApiUrl').value.trim();
+        const token = document.getElementById('adminTokenInput').value.trim();
+        if (!token) { showToast('أدخل رمز الدخول'); return; }
+        state.apiBaseUrl = apiUrl;
+        state.adminToken = token;
+        safeStorage.set('alkafi_api_url', apiUrl);
+        safeStorage.set('alkafi_admin_token', token);
+        if (apiUrl.startsWith('https://')) {
+          try {
+            const res = await fetch(`${apiUrl.replace(/\/+$/, '')}/api/admin/lessons`, {
+              headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const data = await res.json();
+            if (res.ok && data.ok) {
+              lessonsData = data.lessons;
+              state.adminLoggedIn = true;
+              renderAdminView();
+              showToast('تم الاتصال بالخادم');
+              return;
+            }
+          } catch {}
+        }
+        state.adminLoggedIn = true;
+        renderAdminView();
+      });
+
+      document.getElementById('adminDemoBtn').addEventListener('click', () => {
+        state.adminLoggedIn = true;
+        renderAdminView();
+      });
+      document.getElementById('adminLogoutBtn').addEventListener('click', () => {
+        state.adminLoggedIn = false;
+        renderAdminView();
+      });
+      document.getElementById('adminNewLessonBtn').addEventListener('click', () => {
+        const form = document.getElementById('adminLessonForm');
+        form.reset();
+        document.getElementById('editLessonId').value = '';
+        document.getElementById('formHeading').textContent = 'إضافة درس جديد';
+        form.classList.remove('hidden');
+      });
+      document.getElementById('cancelFormBtn').addEventListener('click', () => {
+        document.getElementById('adminLessonForm').classList.add('hidden');
+      });
+      document.getElementById('adminLessonForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('editLessonId').value;
+        const payload = {
+          app_level: document.getElementById('fAppLevel').value,
+          grade: document.getElementById('fGrade').value.trim(),
+          stream: document.getElementById('fStream').value.trim(),
+          subject: document.getElementById('fSubject').value.trim(),
+          week_label: document.getElementById('fWeek').value.trim(),
+          title: document.getElementById('fTitle').value.trim(),
+          title_fr: document.getElementById('fTitleFr').value.trim(),
+          badge_char: 'ك',
+          html_body: document.getElementById('fHtml').value,
+          html_body_fr: document.getElementById('fHtmlFr').value,
+          interactive_json: '{"mode":"trace","guideChar":"ك"}',
+          is_published: document.getElementById('fPublished').checked ? 1 : 0
+        };
+        if (editId) {
+          const idx = lessonsData.findIndex(x => x.id === Number(editId));
+          if (idx !== -1) lessonsData[idx] = { ...lessonsData[idx], ...payload };
+        } else {
+          const nextId = Math.max(0, ...lessonsData.map(x => x.id)) + 1;
+          lessonsData.unshift({ id: nextId, ...payload });
+        }
+        const base = (state.apiBaseUrl || '').trim().replace(/\/+$/, '');
+        if (base.startsWith('https://') && state.adminToken) {
+          try {
+            await fetch(`${base}/api/admin/lessons${editId ? '/' + editId : ''}`, {
+              method: editId ? 'PUT' : 'POST',
+              headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${state.adminToken}` },
+              body: JSON.stringify(payload)
+            });
+          } catch {}
+        }
+        document.getElementById('adminLessonForm').classList.add('hidden');
+        renderAdminView();
+        showToast('تم حفظ الدرس بنجاح');
+      });
+
+      window.addEventListener('resize', () => {
+        if (state.activeLessonId && state.route === 'learn') resizeAndInitCanvas();
+      });
+
+      const isAdminPath = window.location.hash === '#/admin' || window.location.pathname.endsWith('/admin');
+      navigate(isAdminPath ? 'admin' : 'home');
+    });
+  </script>
+</body>
+</html>
