@@ -101,6 +101,27 @@
     }
   </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <meta name="description" content="منصة الكافي للتعليم الرقمي في موريتانيا — دروس الابتدائي والإعدادي والثانوي حسب المنهاج الموريتاني الرسمي، اختبارات تفاعلية، ولوحة متابعة لولي الأمر." />
+  <meta name="keywords" content="الكافي, التعليم في موريتانيا, المنهاج الموريتاني, دروس الابتدائي, BEPC, البكالوريا موريتانيا, elkafi" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://elkafi.app/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="الكافي — منصة التعليم الرقمي في موريتانيا" />
+  <meta property="og:description" content="توجيه ذكي لمسار الطالب مع دروس الابتدائي والإعدادي والثانوي واختبارات فورية." />
+  <meta property="og:url" content="https://elkafi.app/" />
+  <meta property="og:locale" content="ar_MR" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "EducationalOrganization",
+    "name": "منصة الكافي — Al-Kafi Mauritania",
+    "url": "https://elkafi.app/",
+    "email": "support@elkafi.app",
+    "areaServed": "MR",
+    "description": "منصة تعليمية رقمية شاملة للمنهاج الموريتاني (الابتدائي، الإعدادي، والثانوي)."
+  }
+  </script>
 </head>
 <body class="min-h-screen flex flex-col antialiased pb-20 md:pb-0 selection:bg-brand-500 selection:text-white">
 
@@ -359,8 +380,8 @@
           <div id="tgBotHelpBox" class="hidden pt-2 border-t border-slate-200/70 dark:border-slate-800 space-y-2 text-[11px] text-slate-600 dark:text-slate-300">
             <p>أرسل <strong>/start</strong> إلى بوت الكافي على تيليجرام للحصول على رابط دخول فوري خاص بك، أو أدخل اسم البوت أدناه:</p>
             <div class="flex gap-2" dir="ltr">
-              <input id="tgBotUsernameInput" type="text" value="alkafi_mauritanian_bot" placeholder="bot_username" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs" />
-              <a id="tgBotOpenLink" href="https://t.me/alkafi_mauritanian_bot?start=login" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-sky-500 text-white font-bold text-xs whitespace-nowrap">فتح البوت</a>
+              <input id="tgBotUsernameInput" type="text" value="elkafi_app_bot" placeholder="bot_username" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs" />
+              <a id="tgBotOpenLink" href="https://t.me/elkafi_app_bot?start=login" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-sky-500 text-white font-bold text-xs whitespace-nowrap">فتح البوت</a>
             </div>
           </div>
           <div id="googleSetupBox" class="hidden pt-2 border-t border-slate-200/70 dark:border-slate-800 space-y-2 text-[11px] text-slate-600 dark:text-slate-300">
@@ -721,6 +742,11 @@
               </div>
             </div>
 
+            <div id="rAudioBox" class="hidden rounded-2xl border border-brand-200 dark:border-brand-800 bg-brand-50/50 dark:bg-brand-950/30 p-3 flex flex-col sm:flex-row sm:items-center gap-2.5">
+              <span class="text-xs font-extrabold text-brand-700 dark:text-brand-400 shrink-0">التسجيل الصوتي للدرس:</span>
+              <audio id="rAudioPlayer" controls class="w-full h-9"></audio>
+            </div>
+
             <div id="rVideoBox" class="hidden rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 aspect-video bg-slate-950">
               <iframe id="rVideoFrame" class="w-full h-full" src="" title="فيديو الدرس" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
             </div>
@@ -909,6 +935,20 @@
             <div>
               <label class="block text-xs font-bold mb-1">رابط صورة أو رسم (اختياري)</label>
               <input id="fDrawingUrl" type="text" dir="ltr" placeholder="https://... أو استخدم لوحة الرسم أدناه" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs" />
+            </div>
+            <div class="sm:col-span-2 rounded-2xl border border-slate-200 dark:border-slate-700 p-3 space-y-2 bg-slate-50/60 dark:bg-slate-900/40">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="text-xs font-bold">مقطع صوتي للدرس (MP3 / M4A / WAV — بديل أدق من نطق المتصفح)</label>
+                <div class="flex items-center gap-2">
+                  <label class="cursor-pointer px-3 py-1 rounded-lg bg-brand-600 text-white text-[11px] font-bold">
+                    <span>رفع ملف صوتي</span>
+                    <input id="fAudioFile" type="file" accept="audio/*" class="hidden" />
+                  </label>
+                  <button type="button" id="clearAudioBtn" class="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-[11px] font-bold">مسح</button>
+                </div>
+              </div>
+              <input id="fAudioUrl" type="text" dir="ltr" placeholder="https://... أو ارفع ملفاً صوتياً من هاتفك" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs" />
+              <audio id="fAudioPreview" controls class="hidden w-full h-9"></audio>
             </div>
           </div>
           <div class="rounded-2xl border border-slate-200 dark:border-slate-700 p-3 space-y-2 bg-slate-50/70 dark:bg-slate-900/40">
@@ -1796,6 +1836,19 @@
         vBox.classList.add('hidden');
       }
 
+      const aBox = document.getElementById('rAudioBox');
+      const aPlayer = document.getElementById('rAudioPlayer');
+      if (aBox && aPlayer) {
+        if (lesson.audio_data && lesson.audio_data.trim()) {
+          aPlayer.src = lesson.audio_data.trim();
+          aBox.classList.remove('hidden');
+        } else {
+          aPlayer.pause();
+          aPlayer.removeAttribute('src');
+          aBox.classList.add('hidden');
+        }
+      }
+
       const dBox = document.getElementById('rDrawingBox');
       const dImg = document.getElementById('rDrawingImg');
       if (lesson.drawing_data && lesson.drawing_data.trim()) {
@@ -2210,6 +2263,13 @@
       document.getElementById('fHtmlFr').value = l.html_body_fr || '';
       document.getElementById('fYoutubeUrl').value = l.youtube_url || '';
       document.getElementById('fDrawingUrl').value = (l.drawing_data && !l.drawing_data.startsWith('data:')) ? l.drawing_data : '';
+      const fAudIn = document.getElementById('fAudioUrl');
+      const fAudPrev = document.getElementById('fAudioPreview');
+      if (fAudIn) fAudIn.value = l.audio_data || '';
+      if (fAudPrev) {
+        if (l.audio_data) { fAudPrev.src = l.audio_data; fAudPrev.classList.remove('hidden'); }
+        else { fAudPrev.removeAttribute('src'); fAudPrev.classList.add('hidden'); }
+      }
       document.getElementById('fPublished').checked = Number(l.is_published) === 1;
       setTimeout(setupAdminDrawingPad, 50);
     }
@@ -2524,6 +2584,18 @@
       document.getElementById('searchInput').addEventListener('input', renderLessonsList);
 
       document.getElementById('speakLessonBtn').addEventListener('click', () => {
+        const lesson = lessonsData.find(l => l.id === state.activeLessonId);
+        const aPlayer = document.getElementById('rAudioPlayer');
+        if (lesson && lesson.audio_data && lesson.audio_data.trim() && aPlayer) {
+          if (aPlayer.paused) {
+            aPlayer.play().catch(() => {});
+            showToast('جاري تشغيل المقطع الصوتي المسجل');
+          } else {
+            aPlayer.pause();
+            showToast('تم إيقاف الصوت مؤقتاً');
+          }
+          return;
+        }
         if (!('speechSynthesis' in window)) { showToast('القراءة الصوتية غير مدعومة في هذا المتصفح'); return; }
         window.speechSynthesis.cancel();
         const title = document.getElementById('rTitle').textContent || '';
@@ -2855,6 +2927,11 @@
         form.reset();
         adminHasDrawn = false;
         document.getElementById('editLessonId').value = '';
+        if (document.getElementById('fAudioUrl')) document.getElementById('fAudioUrl').value = '';
+        if (document.getElementById('fAudioPreview')) {
+          document.getElementById('fAudioPreview').removeAttribute('src');
+          document.getElementById('fAudioPreview').classList.add('hidden');
+        }
         document.getElementById('formHeading').textContent = 'إضافة درس جديد';
         form.classList.remove('hidden');
         setTimeout(setupAdminDrawingPad, 50);
@@ -2878,6 +2955,7 @@
           html_body_fr: document.getElementById('fHtmlFr').value,
           youtube_url: document.getElementById('fYoutubeUrl').value.trim(),
           drawing_data: document.getElementById('fDrawingUrl').value.trim() || (adminHasDrawn ? document.getElementById('adminDrawCanvas').toDataURL('image/png') : ''),
+          audio_data: (document.getElementById('fAudioUrl') ? document.getElementById('fAudioUrl').value.trim() : ''),
           interactive_json: '{"mode":"trace","guideChar":"ك"}',
           is_published: document.getElementById('fPublished').checked ? 1 : 0
         };
@@ -2937,23 +3015,57 @@
       const tgUserIn = document.getElementById('tgBotUsernameInput');
       const tgOpenLink = document.getElementById('tgBotOpenLink');
       if (tgUserIn && tgOpenLink) {
-        const savedBot = safeStorage.get('alkafi_tg_bot', 'alkafi_mauritanian_bot');
+        const savedBot = safeStorage.get('alkafi_tg_bot', 'elkafi_app_bot');
         tgUserIn.value = savedBot;
         tgOpenLink.href = `https://t.me/${savedBot.replace(/^@/, '')}?start=login`;
         tgUserIn.addEventListener('input', () => {
-          const clean = tgUserIn.value.trim().replace(/^@/, '') || 'alkafi_mauritanian_bot';
+          const clean = tgUserIn.value.trim().replace(/^@/, '') || 'elkafi_app_bot';
           safeStorage.set('alkafi_tg_bot', clean);
           tgOpenLink.href = `https://t.me/${clean}?start=login`;
         });
       }
+      const fAudioFile = document.getElementById('fAudioFile');
+      const fAudioUrl = document.getElementById('fAudioUrl');
+      const fAudioPreview = document.getElementById('fAudioPreview');
+      const clearAudioBtn = document.getElementById('clearAudioBtn');
+      if (fAudioFile) {
+        fAudioFile.addEventListener('change', (ev) => {
+          const file = ev.target.files && ev.target.files[0];
+          if (!file) return;
+          if (file.size > 1500000) {
+            showToast('حجم الملف كبير (الحد الأقصى 1.5MB) — يفضل وضع رابط خارجي');
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = () => {
+            if (fAudioUrl) fAudioUrl.value = reader.result;
+            if (fAudioPreview) { fAudioPreview.src = reader.result; fAudioPreview.classList.remove('hidden'); }
+            showToast('تم إرفاق المقطع الصوتي بنجاح');
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+      if (fAudioUrl && fAudioPreview) {
+        fAudioUrl.addEventListener('input', () => {
+          const v = fAudioUrl.value.trim();
+          if (v) { fAudioPreview.src = v; fAudioPreview.classList.remove('hidden'); }
+          else { fAudioPreview.removeAttribute('src'); fAudioPreview.classList.add('hidden'); }
+        });
+      }
+      if (clearAudioBtn && fAudioUrl && fAudioPreview) {
+        clearAudioBtn.addEventListener('click', () => {
+          fAudioUrl.value = '';
+          if (fAudioFile) fAudioFile.value = '';
+          fAudioPreview.pause();
+          fAudioPreview.removeAttribute('src');
+          fAudioPreview.classList.add('hidden');
+        });
+      }
+
       if (tgBtn) {
         tgBtn.addEventListener('click', () => {
-          const base = (state.apiBaseUrl || '').trim().replace(/\/+$/, '');
-          if (base.startsWith('https://')) {
-            window.location.href = `${base}/api/auth/telegram/login`;
-          } else if (tgHelp) {
-            tgHelp.classList.toggle('hidden');
-          }
+          const base = (state.apiBaseUrl || DEFAULT_API_URL || '').trim().replace(/\/+$/, '');
+          window.location.href = `${base}/api/auth/telegram/login`;
         });
       }
 
