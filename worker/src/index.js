@@ -407,6 +407,42 @@ export default {
 
           return json({ ok: true, id: info.meta.last_row_id }, 201);
         }
+
+        // Delete quiz
+        const quizDelMatch = path.match(/^\/api\/admin\/quizzes\/(\d+)$/);
+        if (quizDelMatch && request.method === "DELETE") {
+          const id = Number(quizDelMatch[1]);
+          await env.DB.prepare("DELETE FROM quizzes WHERE id = ?").bind(id).run();
+          return json({ ok: true, deleted: id });
+        }
+
+        // List deletion requests
+        if (path === "/api/admin/deletion-requests" && request.method === "GET") {
+          const { results } = await env.DB.prepare(
+            "SELECT * FROM deletion_requests ORDER BY id DESC LIMIT 100"
+          ).all();
+          return json({ ok: true, requests: results });
+        }
+
+        // List subscriptions (Bankily, Sedad, Masrvi, Click)
+        if (path === "/api/admin/subscriptions" && request.method === "GET") {
+          const { results } = await env.DB.prepare(
+            "SELECT * FROM subscriptions ORDER BY id DESC LIMIT 100"
+          ).all();
+          return json({ ok: true, subscriptions: results });
+        }
+
+        // Update subscription status
+        const subMatch = path.match(/^\/api\/admin\/subscriptions\/(\d+)$/);
+        if (subMatch && request.method === "PATCH") {
+          const id = Number(subMatch[1]);
+          const body = await request.json();
+          const status = body.status || "active";
+          await env.DB.prepare(
+            "UPDATE subscriptions SET status = ?, expires_at = COALESCE(?, expires_at) WHERE id = ?"
+          ).bind(status, body.expires_at ?? null, id).run();
+          return json({ ok: true, id, status });
+        }
       }
 
       return json({ ok: false, error: "Route not found" }, 404);
