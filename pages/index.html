@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#059669" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="الكافي" />
+  <link rel="manifest" href="manifest.webmanifest" />
   <title>الكافي — المنصة التعليمية التفاعلية</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -69,10 +74,9 @@
 </head>
 <body class="min-h-screen flex flex-col antialiased pb-20 md:pb-0 selection:bg-brand-500 selection:text-white">
 
-  <!-- Clean Responsive Top Header -->
+  <!-- Top Header -->
   <header class="glass-bar sticky top-0 z-40 border-b">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
-      <!-- Brand Logo -->
       <button type="button" id="logoBtn" class="flex items-center gap-2.5 focus:outline-none shrink-0">
         <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center shadow-sm">
           <svg viewBox="0 0 40 40" class="w-5 h-5 sm:w-6 sm:h-6 text-white" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -86,20 +90,25 @@
         </div>
       </button>
 
-      <!-- Desktop Navigation -->
+      <!-- Desktop Nav -->
       <nav class="hidden md:flex items-center gap-1 bg-slate-100/80 dark:bg-slate-800/70 p-1 rounded-full">
         <button type="button" data-route="home" class="nav-pill px-4 py-1.5 rounded-full text-sm font-semibold transition-all" data-i18n="navHome">الرئيسية</button>
         <button type="button" data-route="learn" class="nav-pill px-4 py-1.5 rounded-full text-sm font-semibold transition-all" data-i18n="navLearn">الدروس</button>
         <button type="button" data-route="legal" class="nav-pill px-4 py-1.5 rounded-full text-sm font-semibold transition-all" data-i18n="navLegal">حول المنصة</button>
       </nav>
 
-      <!-- Action Controls (Compact & No-Wrap) -->
-      <div class="flex items-center gap-2 shrink-0">
+      <!-- Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button type="button" id="installAppBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-extrabold shadow-sm transition-colors whitespace-nowrap">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+          <span class="hidden sm:inline" data-i18n="installBtn">تثبيت التطبيق</span>
+          <span class="sm:hidden" data-i18n="installBtnShort">تثبيت</span>
+        </button>
         <button type="button" id="headerAccountBtn" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm transition-colors whitespace-nowrap">
           <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-          <span id="headerAccountLabel" data-i18n="accountBtn">حساب ولي الأمر</span>
+          <span id="headerAccountLabel" data-i18n="accountBtn">حسابي</span>
         </button>
-        <button type="button" id="langToggle" class="h-9 px-3 rounded-full text-xs font-bold border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+        <button type="button" id="langToggle" class="h-9 px-2.5 sm:px-3 rounded-full text-xs font-bold border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
           FR
         </button>
         <button type="button" id="themeToggle" class="w-9 h-9 rounded-full flex items-center justify-center border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" aria-label="Toggle theme">
@@ -131,7 +140,6 @@
 
     <!-- ==================== VIEW: HOME ==================== -->
     <section id="view-home" class="space-y-8">
-      <!-- Hero -->
       <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-700 via-brand-600 to-emerald-900 text-white p-5 sm:p-10 shadow-lg">
         <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           <div class="lg:col-span-7 space-y-4">
@@ -143,7 +151,7 @@
               منصة الكافي للتعليم الرقمي
             </h1>
             <p class="text-emerald-50/90 text-xs sm:text-base leading-relaxed" data-i18n="heroDesc">
-              منصة ذكية تساعد أولياء الأمور على تحديد المسار الدراسي الأنسب لأبنائهم، وتوفر دروس الابتدائي والإعدادي والثانوي مع لوحة رسم تفاعلية واختبارات فورية.
+              منصة ذكية تساعد أولياء الأمور على تحديد المسار الدراسي الأنسب لأبنائهم، وتوفر دروس الابتدائي والإعدادي والثانوي مع مؤقت مذاكرة ولوحة رسم تفاعلية واختبارات فورية.
             </p>
             <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
               <button type="button" id="heroWizardBtn" class="px-5 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold text-xs sm:text-sm shadow transition-all flex items-center justify-center gap-2">
@@ -168,7 +176,7 @@
               <ul class="space-y-2 text-xs text-emerald-50/95">
                 <li class="flex items-center gap-2.5">
                   <span class="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center font-bold text-[11px] shrink-0">1</span>
-                  <span data-i18n="wizardStep1Hint">تسجيل حساب ولي الأمر وإضافة بيانات الطالب</span>
+                  <span data-i18n="wizardStep1Hint">تسجيل حساب ولي الأمر وإضافة بيانات الطالب والولاية</span>
                 </li>
                 <li class="flex items-center gap-2.5">
                   <span class="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center font-bold text-[11px] shrink-0">2</span>
@@ -176,7 +184,7 @@
                 </li>
                 <li class="flex items-center gap-2.5">
                   <span class="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center font-bold text-[11px] shrink-0">3</span>
-                  <span data-i18n="wizardStep3Hint">تخصيص تلقائي للدروس والاختبارات حسب المرحلة</span>
+                  <span data-i18n="wizardStep3Hint">تخصيص الدروس وإصدار بطاقة الطالب ومتابعة التقدم</span>
                 </li>
               </ul>
               <button type="button" id="heroCardStartBtn" class="w-full py-2.5 rounded-xl bg-white text-brand-700 font-extrabold text-xs hover:bg-emerald-50 transition-colors" data-i18n="startAssessmentNow">
@@ -191,7 +199,6 @@
       <div class="space-y-4">
         <h2 class="text-lg sm:text-2xl font-extrabold" data-i18n="stagesTitle">المراحل الدراسية وتطبيقات الأندرويد</h2>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <!-- Primary -->
           <div class="card-surface rounded-3xl p-5 flex flex-col justify-between gap-4 hover:shadow-md transition-shadow">
             <div class="space-y-2">
               <div class="w-11 h-11 rounded-2xl bg-emerald-100 dark:bg-emerald-900/40 text-brand-700 dark:text-brand-400 flex items-center justify-center">
@@ -209,7 +216,6 @@
             </div>
           </div>
 
-          <!-- College -->
           <div class="card-surface rounded-3xl p-5 flex flex-col justify-between gap-4 hover:shadow-md transition-shadow">
             <div class="space-y-2">
               <div class="w-11 h-11 rounded-2xl bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 flex items-center justify-center">
@@ -227,7 +233,6 @@
             </div>
           </div>
 
-          <!-- Lycee -->
           <div class="card-surface rounded-3xl p-5 flex flex-col justify-between gap-4 hover:shadow-md transition-shadow">
             <div class="space-y-2">
               <div class="w-11 h-11 rounded-2xl bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-400 flex items-center justify-center">
@@ -247,7 +252,7 @@
         </div>
       </div>
 
-      <!-- Features Grid (Crisp SVG Icons) -->
+      <!-- Features Grid -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div class="card-surface rounded-2xl p-4 space-y-2">
           <div class="w-9 h-9 rounded-xl bg-brand-50 dark:bg-brand-900/30 text-brand-600 flex items-center justify-center">
@@ -258,82 +263,172 @@
         </div>
         <div class="card-surface rounded-2xl p-4 space-y-2">
           <div class="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-600 flex items-center justify-center">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
           </div>
-          <h4 class="font-bold text-xs sm:text-sm" data-i18n="feat2Title">لوحة الرسم التفاعلية</h4>
-          <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400" data-i18n="feat2Desc">تتبع الحروف ورسم الأشكال والدوال مباشرة.</p>
+          <h4 class="font-bold text-xs sm:text-sm" data-i18n="feat2Title">مؤقت المذاكرة</h4>
+          <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400" data-i18n="feat2Desc">جلسات تركيز 25 دقيقة للتحضير للامتحانات.</p>
         </div>
         <div class="card-surface rounded-2xl p-4 space-y-2">
           <div class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 flex items-center justify-center">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
           </div>
-          <h4 class="font-bold text-xs sm:text-sm" data-i18n="feat3Title">اختبارات فورية</h4>
-          <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400" data-i18n="feat3Desc">تصحيح تلقائي مع شرح الإجابة الصحيحة.</p>
+          <h4 class="font-bold text-xs sm:text-sm" data-i18n="feat3Title">متابعة التقدم</h4>
+          <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400" data-i18n="feat3Desc">إحصائيات الدروس المكتملة والمفضلة.</p>
         </div>
         <div class="card-surface rounded-2xl p-4 space-y-2">
           <div class="w-9 h-9 rounded-xl bg-sky-50 dark:bg-sky-900/30 text-sky-600 flex items-center justify-center">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
           </div>
-          <h4 class="font-bold text-xs sm:text-sm" data-i18n="feat4Title">خفيف وسريع</h4>
-          <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400" data-i18n="feat4Desc">مصمم للعمل بسلاسة على شبكات موريتانيا.</p>
+          <h4 class="font-bold text-xs sm:text-sm" data-i18n="feat4Title">تطبيق قابل للتثبيت</h4>
+          <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400" data-i18n="feat4Desc">ثبّت المنصة مباشرة على شاشة هاتفك.</p>
         </div>
       </div>
     </section>
 
-    <!-- ==================== VIEW: PARENT ACCOUNT & TRACK ASSESSMENT WIZARD ==================== -->
+    <!-- ==================== VIEW: ADVANCED ACCOUNT & TRACK ASSESSMENT ==================== -->
     <section id="view-account" class="hidden space-y-5">
-      <div class="max-w-3xl mx-auto card-surface rounded-3xl p-5 sm:p-8 space-y-5 shadow-sm">
+      <!-- Logged-In Family Dashboard (Shown when account exists and not adding new student) -->
+      <div id="accountDashboardBox" class="hidden max-w-4xl mx-auto space-y-5">
+        <div class="card-surface rounded-3xl p-5 sm:p-7 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/70 dark:border-slate-800 pb-4">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-brand-600 text-white flex items-center justify-center font-extrabold text-lg" id="dashAvatar">و</div>
+              <div>
+                <h2 class="text-base sm:text-lg font-extrabold" id="dashParentTitle"></h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400" id="dashParentMeta"></p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="dashAddStudentBtn" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">+ إضافة طالب</button>
+              <button type="button" id="dashLogoutBtn" class="px-3.5 py-2 rounded-xl border border-rose-200 text-rose-600 text-xs font-bold">خروج</button>
+            </div>
+          </div>
+
+          <!-- Progress Stats -->
+          <div class="grid grid-cols-3 gap-3">
+            <div class="rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 p-3.5 text-center">
+              <div class="text-xl sm:text-2xl font-extrabold text-brand-700 dark:text-brand-400" id="statCompleted">0</div>
+              <div class="text-[11px] font-bold text-slate-600 dark:text-slate-400">دروس مكتملة</div>
+            </div>
+            <div class="rounded-2xl bg-amber-50 dark:bg-amber-950/30 p-3.5 text-center">
+              <div class="text-xl sm:text-2xl font-extrabold text-amber-600" id="statBookmarks">0</div>
+              <div class="text-[11px] font-bold text-slate-600 dark:text-slate-400">في المفضلة</div>
+            </div>
+            <div class="rounded-2xl bg-sky-50 dark:bg-sky-950/30 p-3.5 text-center">
+              <div class="text-xl sm:text-2xl font-extrabold text-sky-600" id="statQuizzes">0</div>
+              <div class="text-[11px] font-bold text-slate-600 dark:text-slate-400">اختبارات مجتازة</div>
+            </div>
+          </div>
+
+          <!-- Student Cards -->
+          <div class="space-y-2.5">
+            <h3 class="text-sm font-extrabold">ملفات الطلاب المسجلين</h3>
+            <div id="dashStudentsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Registration / Login Card -->
+      <div id="accountAuthCard" class="max-w-3xl mx-auto card-surface rounded-3xl p-5 sm:p-8 space-y-5 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/70 dark:border-slate-800 pb-4">
           <div class="flex gap-2">
-            <button type="button" id="tabRegisterBtn" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-brand-600 text-white" data-i18n="tabRegister">إنشاء حساب وتحديد المجال</button>
+            <button type="button" id="tabRegisterBtn" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-brand-600 text-white" data-i18n="tabRegister">إنشاء حساب جديد</button>
             <button type="button" id="tabLoginBtn" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 dark:bg-slate-800" data-i18n="tabLogin">تسجيل الدخول</button>
           </div>
-          <span id="wizardStepIndicator" class="text-xs font-bold text-brand-600 dark:text-brand-400">الخطوة 1 من 3</span>
+          <span id="wizardStepIndicator" class="text-xs font-bold text-brand-600 dark:text-brand-400">الخطوة 1 من 4</span>
         </div>
 
         <div id="registerWizardBox" class="space-y-5">
           <div class="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-            <div id="wizardProgressBar" class="h-full bg-brand-600 transition-all duration-300" style="width: 33.3%;"></div>
+            <div id="wizardProgressBar" class="h-full bg-brand-600 transition-all duration-300" style="width: 25%;"></div>
           </div>
 
-          <!-- STEP 1 -->
+          <!-- STEP 1: Parent Info + Mauritanian Phone Validation + Password Strength -->
           <div id="wizStep1" class="space-y-4">
             <div class="space-y-1">
-              <h2 class="text-lg sm:text-xl font-extrabold" data-i18n="wiz1Title">بيانات ولي الأمر والطالب</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="wiz1Desc">أنشئ حساباً لمتابعة دروس أبنائك، ثم أجب عن الأسئلة لتحديد المجال الأنسب للطالب.</p>
+              <h2 class="text-lg sm:text-xl font-extrabold" data-i18n="wiz1Title">بيانات ولي الأمر</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="wiz1Desc">أنشئ حساباً لمتابعة أبنائك وتخصيص المسار الدراسي لكل طالب.</p>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <label class="block text-xs font-bold mb-1" data-i18n="lblParentName">اسم ولي الأمر</label>
+                <label class="block text-xs font-bold mb-1" data-i18n="lblParentName">اسم ولي الأمر الكامل</label>
                 <input id="regParentName" type="text" placeholder="مثال: محمد ولد أحمد" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
               </div>
               <div>
-                <label class="block text-xs font-bold mb-1" data-i18n="lblPhone">رقم الهاتف (واتساب)</label>
-                <input id="regPhone" type="tel" dir="ltr" placeholder="+22237000000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+                <div class="flex items-center justify-between mb-1">
+                  <label class="block text-xs font-bold" data-i18n="lblPhone">رقم الهاتف الموريتاني</label>
+                  <span id="phoneCarrierBadge" class="text-[10px] font-bold text-brand-600"></span>
+                </div>
+                <div class="flex items-center rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden focus-within:ring-2 focus-within:ring-brand-500" dir="ltr">
+                  <span class="px-3 py-2.5 bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300">+222</span>
+                  <input id="regPhone" type="tel" maxlength="8" placeholder="37239866" class="w-full px-3 py-2.5 bg-transparent text-sm focus:outline-none" />
+                </div>
               </div>
               <div>
-                <label class="block text-xs font-bold mb-1" data-i18n="lblPassword">كلمة المرور</label>
-                <input id="regPassword" type="password" dir="ltr" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+                <label class="block text-xs font-bold mb-1">الولاية / المدينة</label>
+                <select id="regRegion" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs sm:text-sm font-semibold">
+                  <option value="نواكشوط">نواكشوط</option>
+                  <option value="نواذيبو">نواذيبو</option>
+                  <option value="الحوض الشرقي">الحوض الشرقي</option>
+                  <option value="الحوض الغربي">الحوض الغربي</option>
+                  <option value="لعصابة">لعصابة</option>
+                  <option value="گورگول">گورگول</option>
+                  <option value="لبراكنة">لبراكنة</option>
+                  <option value="اترارزة">اترارزة</option>
+                  <option value="آدرار">آدرار</option>
+                  <option value="تگانت">تگانت</option>
+                  <option value="گيدي ماغا">گيدي ماغا</option>
+                  <option value="تيرس زمور">تيرس زمور</option>
+                  <option value="إينشيري">إينشيري</option>
+                </select>
               </div>
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="block text-xs font-bold" data-i18n="lblPassword">كلمة المرور</label>
+                  <span id="pwdStrengthText" class="text-[10px] font-bold"></span>
+                </div>
+                <div class="relative">
+                  <input id="regPassword" type="password" dir="ltr" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+                  <button type="button" id="togglePwdBtn" class="absolute top-1/2 -translate-y-1/2 right-3 text-xs font-bold text-slate-400 hover:text-slate-600">عرض</button>
+                </div>
+              </div>
+            </div>
+            <div class="flex justify-end pt-1">
+              <button type="button" id="toStep2Btn" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold transition-colors">التالي: بيانات الطالب</button>
+            </div>
+          </div>
+
+          <!-- STEP 2: Student Profile -->
+          <div id="wizStep2" class="hidden space-y-4">
+            <div class="space-y-1">
+              <h2 class="text-lg sm:text-xl font-extrabold">ملف الطالب</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">أدخل بيانات الطالب الذي تود تخصيص مساره الدراسي.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
                 <label class="block text-xs font-bold mb-1" data-i18n="lblStudentName">اسم الطالب</label>
                 <input id="regStudentName" type="text" placeholder="مثال: سيدي محمد" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
               </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">عمر الطالب (بالسنوات)</label>
+                <input id="regStudentAge" type="number" min="5" max="25" value="12" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              </div>
             </div>
-            <div class="flex justify-end pt-1">
-              <button type="button" id="toStep2Btn" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold transition-colors" data-i18n="nextQuestionsBtn">التالي: أسئلة تحديد المجال</button>
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <button type="button" id="backToStep1Btn" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">السابق</button>
+              <button type="button" id="toStep3Btn" class="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold">التالي: أسئلة تحديد المجال</button>
             </div>
           </div>
 
-          <!-- STEP 2 -->
-          <div id="wizStep2" class="hidden space-y-4">
+          <!-- STEP 3: 5 Questions -->
+          <div id="wizStep3" class="hidden space-y-4">
             <div class="space-y-1">
               <h2 class="text-lg sm:text-xl font-extrabold" data-i18n="wiz2Title">أسئلة تحديد مجال الطالب</h2>
               <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="wiz2Desc">أجب عن الأسئلة الخمسة لتحديد المرحلة والشعبة المناسبة للطالب بدقة.</p>
             </div>
 
             <div class="rounded-2xl border border-slate-200 dark:border-slate-700 p-3.5 space-y-2">
-              <p class="text-xs sm:text-sm font-extrabold">1. ما هي الفئة العمرية للطالب؟</p>
+              <p class="text-xs sm:text-sm font-extrabold">1. الفئة العمرية للطالب؟</p>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <label class="cursor-pointer rounded-xl border border-slate-200 dark:border-slate-700 p-2.5 text-xs font-bold flex items-center gap-2 hover:border-brand-500">
                   <input type="radio" name="qAge" value="primary" class="accent-brand-600" checked />
@@ -351,7 +446,7 @@
             </div>
 
             <div class="rounded-2xl border border-slate-200 dark:border-slate-700 p-3.5 space-y-2">
-              <p class="text-xs sm:text-sm font-extrabold">2. ما هو الصف الدراسي الحالي؟</p>
+              <p class="text-xs sm:text-sm font-extrabold">2. الصف الدراسي الحالي؟</p>
               <select id="qCurrentGrade" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs font-bold">
                 <option value="1AF">السنة الأولى ابتدائي (1AF)</option>
                 <option value="2AF">السنة الثانية ابتدائي (2AF)</option>
@@ -370,7 +465,7 @@
             </div>
 
             <div class="rounded-2xl border border-slate-200 dark:border-slate-700 p-3.5 space-y-2">
-              <p class="text-xs sm:text-sm font-extrabold">3. أي مجال يتفوق فيه الطالب أكثر؟</p>
+              <p class="text-xs sm:text-sm font-extrabold">3. المجال الذي يبدع فيه الطالب أكثر؟</p>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <label class="cursor-pointer rounded-xl border border-slate-200 dark:border-slate-700 p-2.5 text-xs font-bold flex items-center gap-2 hover:border-brand-500">
                   <input type="radio" name="qInterest" value="foundations" class="accent-brand-600" checked />
@@ -392,7 +487,7 @@
             </div>
 
             <div class="rounded-2xl border border-slate-200 dark:border-slate-700 p-3.5 space-y-2">
-              <p class="text-xs sm:text-sm font-extrabold">4. ما هو الهدف الأساسي هذا العام؟</p>
+              <p class="text-xs sm:text-sm font-extrabold">4. الهدف الدراسي هذا العام؟</p>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <label class="cursor-pointer rounded-xl border border-slate-200 dark:border-slate-700 p-2.5 text-xs font-bold flex items-center gap-2 hover:border-brand-500">
                   <input type="radio" name="qGoal" value="foundation" class="accent-brand-600" checked />
@@ -432,13 +527,13 @@
             </div>
 
             <div class="flex items-center justify-between gap-2 pt-1">
-              <button type="button" id="backToStep1Btn" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">السابق</button>
+              <button type="button" id="backToStep2Btn" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">السابق</button>
               <button type="button" id="calculateTrackBtn" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold transition-colors">تحليل وتحديد المجال</button>
             </div>
           </div>
 
-          <!-- STEP 3 -->
-          <div id="wizStep3" class="hidden space-y-4">
+          <!-- STEP 4: Recommendation & Student Card -->
+          <div id="wizStep4" class="hidden space-y-4">
             <div class="rounded-2xl bg-gradient-to-br from-emerald-50 to-amber-50/70 dark:from-emerald-950/50 dark:to-slate-900 border border-emerald-200 dark:border-emerald-800/50 p-5 space-y-2.5">
               <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-600 text-white text-xs font-bold">
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
@@ -449,7 +544,7 @@
             </div>
 
             <div class="space-y-2.5">
-              <p class="text-xs font-bold text-slate-500 dark:text-slate-400">يمكنك تأكيد المجال أو تعديله يدوياً:</p>
+              <p class="text-xs font-bold text-slate-500 dark:text-slate-400">تأكيد أو تعديل المجال قبل حفظ الحساب:</p>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label class="block text-xs font-bold mb-1">المرحلة</label>
@@ -471,10 +566,10 @@
             </div>
 
             <div class="flex items-center justify-between gap-2 pt-1">
-              <button type="button" id="backToStep2Btn" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">تعديل</button>
+              <button type="button" id="backToStep3Btn" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">تعديل الإجابات</button>
               <button type="button" id="finishRegisterBtn" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold shadow transition-colors flex items-center gap-1.5">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                <span>حفظ والبدء بالتعلم</span>
+                <span>تفعيل الحساب والبدء</span>
               </button>
             </div>
           </div>
@@ -489,46 +584,54 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
               <label class="block text-xs font-bold mb-1">رقم الهاتف</label>
-              <input id="loginPhone" type="tel" dir="ltr" placeholder="+22237000000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm" />
+              <div class="flex items-center rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden" dir="ltr">
+                <span class="px-3 py-2.5 bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300">+222</span>
+                <input id="loginPhone" type="tel" maxlength="8" placeholder="37239866" class="w-full px-3 py-2.5 bg-transparent text-sm focus:outline-none" />
+              </div>
             </div>
             <div>
               <label class="block text-xs font-bold mb-1">كلمة المرور</label>
               <input id="loginPassword" type="password" dir="ltr" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm" />
             </div>
           </div>
-          <div class="flex items-center justify-between pt-1">
-            <button type="button" id="logoutAccountBtn" class="hidden px-4 py-2 rounded-xl text-rose-600 border border-rose-200 text-xs font-bold">تسجيل الخروج</button>
+          <div class="flex justify-end pt-1">
             <button type="button" id="doLoginBtn" class="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold">دخول</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== VIEW: STUDENT LEARNING PORTAL (MOBILE-FIRST) ==================== -->
+    <!-- ==================== VIEW: STUDENT LEARNING PORTAL ==================== -->
     <section id="view-learn" class="hidden space-y-4">
-      <!-- Compact Mobile-First Filter Bar -->
+      <!-- Compact Filter & Study Timer Bar -->
       <div class="card-surface rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 space-y-3">
-        <!-- Row 1: Search + Reassess -->
         <div class="flex items-center gap-2">
           <div class="relative flex-1">
             <svg class="w-4 h-4 text-slate-400 absolute top-1/2 -translate-y-1/2 start-3 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
             <input id="searchInput" type="search" placeholder="ابحث عن درس..." class="w-full ps-9 pe-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
           </div>
+          <!-- Built-in Pomodoro Focus Timer -->
+          <button type="button" id="timerToggleBtn" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center gap-1.5 shrink-0 hover:bg-slate-100 dark:hover:bg-slate-800">
+            <svg class="w-4 h-4 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span id="timerDisplay" dir="ltr">25:00</span>
+          </button>
           <button type="button" id="reassessBtn" class="px-3 py-2 rounded-xl bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-brand-400 text-xs font-bold flex items-center gap-1.5 shrink-0 hover:bg-brand-100 transition-colors">
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
             <span class="hidden sm:inline" data-i18n="reassessBtn">تحديد المجال</span>
           </button>
         </div>
 
-        <!-- Row 2: Horizontal Stage Pills -->
         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="stagePills">
           <button type="button" data-stage-pill="all" class="stage-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-brand-600 text-white" data-i18n="optAllStages">الكل</button>
           <button type="button" data-stage-pill="primary" class="stage-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-slate-100 dark:bg-slate-800" data-i18n="optPrimary">الابتدائي</button>
           <button type="button" data-stage-pill="college" class="stage-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-slate-100 dark:bg-slate-800" data-i18n="optCollege">الإعدادي</button>
           <button type="button" data-stage-pill="lycee" class="stage-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-slate-100 dark:bg-slate-800" data-i18n="optLycee">الثانوي</button>
+          <button type="button" data-stage-pill="saved" class="stage-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-slate-100 dark:bg-slate-800 flex items-center gap-1">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <span data-i18n="optSaved">المفضلة</span>
+          </button>
         </div>
 
-        <!-- Row 3: Compact 2-Col Subject & Grade -->
         <div class="grid grid-cols-2 gap-2">
           <select id="filterSubject" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
             <option value="all" data-i18n="optAllSubjects">جميع المواد</option>
@@ -561,8 +664,15 @@
                 <h3 id="rTitle" class="text-lg sm:text-2xl font-extrabold"></h3>
               </div>
               <div class="flex items-center gap-1.5">
-                <button type="button" id="fontDecBtn" class="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800">A-</button>
-                <button type="button" id="fontIncBtn" class="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800">A+</button>
+                <button type="button" id="bookmarkLessonBtn" class="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800" title="حفظ في المفضلة">
+                  <svg id="bookmarkIcon" class="w-4 h-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                </button>
+                <button type="button" id="completeLessonBtn" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center gap-1 hover:bg-slate-100 dark:hover:bg-slate-800">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span id="completeLessonLabel">إتمام</span>
+                </button>
+                <button type="button" id="fontDecBtn" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800">A-</button>
+                <button type="button" id="fontIncBtn" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800">A+</button>
               </div>
             </div>
 
@@ -619,7 +729,7 @@
         <div class="space-y-3">
           <div>
             <label class="block text-xs font-bold mb-1" data-i18n="apiUrlLabel">رابط الخادم</label>
-            <input id="adminApiUrl" type="url" placeholder="https://api.alkafi.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm" dir="ltr" />
+            <input id="adminApiUrl" type="url" placeholder="https://elkafi-web.jmali.workers.dev" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm" dir="ltr" />
           </div>
           <div>
             <label class="block text-xs font-bold mb-1" data-i18n="adminTokenLabel">رمز الدخول</label>
@@ -711,7 +821,25 @@
 
   </main>
 
-  <!-- Clean Desktop Footer -->
+  <!-- Install App Modal (Fallback for iOS/Preview) -->
+  <div id="installModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card-surface rounded-3xl max-w-sm w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold">تثبيت تطبيق الكافي على الهاتف</h3>
+        <button type="button" id="closeInstallModal" class="text-xs font-bold text-slate-500">إغلاق</button>
+      </div>
+      <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+        يمكنك تثبيت المنصة كتطبيق مستقل على شاشة هاتفك الرئيسية للوصول السريع والعمل بسلاسة:
+      </p>
+      <ul class="space-y-2 text-xs text-slate-600 dark:text-slate-300">
+        <li><strong>أندرويد (Chrome):</strong> اضغط قائمة المتصفح (⋮) ثم اختر <strong>تثبيت التطبيق / إضافة إلى الشاشة الرئيسية</strong>.</li>
+        <li><strong>آيفون (Safari):</strong> اضغط زر المشاركة ثم اختر <strong>إضافة إلى الصفحة الرئيسية</strong>.</li>
+      </ul>
+      <button type="button" id="confirmInstallModal" class="w-full py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold">حسناً</button>
+    </div>
+  </div>
+
+  <!-- Footer -->
   <footer class="border-t border-slate-200/70 dark:border-slate-800 py-5 mt-auto">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
       <div id="footerCopy" class="select-none cursor-default">© 2026 الكافي — جميع الحقوق محفوظة</div>
@@ -722,7 +850,7 @@
     </div>
   </footer>
 
-  <!-- Mobile Bottom Tab Bar (Native App Feel on Smartphones) -->
+  <!-- Mobile Bottom Tab Bar -->
   <nav class="md:hidden glass-bar fixed bottom-0 inset-x-0 z-40 border-t px-2 py-1.5 flex items-center justify-around">
     <button type="button" data-route="home" class="mobile-tab flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-bold text-slate-500 dark:text-slate-400">
       <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
@@ -746,6 +874,8 @@
   <div id="toast" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-2xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-xs font-bold shadow-lg whitespace-nowrap"></div>
 
   <script>
+    const DEFAULT_API_URL = 'https://elkafi-web.jmali.workers.dev';
+
     const safeStorage = {
       get(key, fallback = null) {
         try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; }
@@ -765,17 +895,19 @@
         navLearn: 'الدروس',
         navAccountShort: 'حسابي',
         navLegal: 'حول المنصة',
-        accountBtn: 'حساب ولي الأمر',
+        accountBtn: 'حسابي',
+        installBtn: 'تثبيت التطبيق',
+        installBtnShort: 'تثبيت',
         heroBadge: 'المنهاج الموريتاني الرسمي',
         heroTitle: 'منصة الكافي للتعليم الرقمي',
-        heroDesc: 'منصة ذكية تساعد أولياء الأمور على تحديد المسار الدراسي الأنسب لأبنائهم، وتوفر دروس الابتدائي والإعدادي والثانوي مع لوحة رسم تفاعلية واختبارات فورية.',
+        heroDesc: 'منصة ذكية تساعد أولياء الأمور على تحديد المسار الدراسي الأنسب لأبنائهم، وتوفر دروس الابتدائي والإعدادي والثانوي مع مؤقت مذاكرة ولوحة رسم تفاعلية واختبارات فورية.',
         heroCtaWizard: 'إنشاء حساب وتحديد مجال الطالب',
         heroCtaLearn: 'تصفح الدروس',
         wizardCardTag: 'مقياس تحديد المجال الذكي',
         wizardCardTitle: 'كيف نحدد مسار ابنك الدراسي؟',
-        wizardStep1Hint: 'تسجيل حساب ولي الأمر وإضافة بيانات الطالب',
+        wizardStep1Hint: 'تسجيل حساب ولي الأمر وإضافة بيانات الطالب والولاية',
         wizardStep2Hint: 'الإجابة على 5 أسئلة حول العمر والميول والمستوى',
-        wizardStep3Hint: 'تخصيص تلقائي للدروس والاختبارات حسب المرحلة',
+        wizardStep3Hint: 'تخصيص الدروس وإصدار بطاقة الطالب ومتابعة التقدم',
         startAssessmentNow: 'ابدأ التقييم الآن',
         stagesTitle: 'المراحل الدراسية وتطبيقات الأندرويد',
         stagePrimaryTitle: 'التعليم الابتدائي (1AF – 6AF)',
@@ -787,29 +919,29 @@
         browseWeb: 'تصفح الدروس',
         feat1Title: 'توجيه ذكي للطالب',
         feat1Desc: 'استبيان علمي يحدد المرحلة والشعبة الأنسب.',
-        feat2Title: 'لوحة الرسم التفاعلية',
-        feat2Desc: 'تتبع الحروف ورسم الأشكال والدوال مباشرة.',
-        feat3Title: 'اختبارات فورية',
-        feat3Desc: 'تصحيح تلقائي مع شرح الإجابة الصحيحة.',
-        feat4Title: 'خفيف وسريع',
-        feat4Desc: 'مصمم للعمل بسلاسة على شبكات موريتانيا.',
-        tabRegister: 'إنشاء حساب وتحديد المجال',
+        feat2Title: 'مؤقت المذاكرة',
+        feat2Desc: 'جلسات تركيز 25 دقيقة للتحضير للامتحانات.',
+        feat3Title: 'متابعة التقدم',
+        feat3Desc: 'إحصائيات الدروس المكتملة والمفضلة.',
+        feat4Title: 'تطبيق قابل للتثبيت',
+        feat4Desc: 'ثبّت المنصة مباشرة على شاشة هاتفك.',
+        tabRegister: 'إنشاء حساب جديد',
         tabLogin: 'تسجيل الدخول',
-        wiz1Title: 'بيانات ولي الأمر والطالب',
-        wiz1Desc: 'أنشئ حساباً لمتابعة دروس أبنائك، ثم أجب عن الأسئلة لتحديد المجال الأنسب للطالب.',
+        wiz1Title: 'بيانات ولي الأمر',
+        wiz1Desc: 'أنشئ حساباً لمتابعة أبنائك وتخصيص المسار الدراسي لكل طالب.',
         wiz2Title: 'أسئلة تحديد مجال الطالب',
         wiz2Desc: 'أجب عن الأسئلة الخمسة لتحديد المرحلة والشعبة المناسبة للطالب بدقة.',
-        lblParentName: 'اسم ولي الأمر',
-        lblPhone: 'رقم الهاتف (واتساب)',
+        lblParentName: 'اسم ولي الأمر الكامل',
+        lblPhone: 'رقم الهاتف الموريتاني',
         lblPassword: 'كلمة المرور',
         lblStudentName: 'اسم الطالب',
-        nextQuestionsBtn: 'التالي: أسئلة تحديد المجال',
         loginTitle: 'تسجيل دخول ولي الأمر',
         reassessBtn: 'تحديد المجال',
         optAllStages: 'الكل',
         optPrimary: 'الابتدائي',
         optCollege: 'الإعدادي',
         optLycee: 'الثانوي',
+        optSaved: 'المفضلة',
         optAllSubjects: 'جميع المواد',
         optAllGrades: 'جميع الصفوف',
         selectLessonHint: 'اختر درساً من القائمة لعرض المحتوى التفاعلي والاختبار.',
@@ -835,17 +967,19 @@
         navLearn: 'Cours',
         navAccountShort: 'Compte',
         navLegal: 'À propos',
-        accountBtn: 'Espace Parent',
+        accountBtn: 'Mon compte',
+        installBtn: 'Installer l’app',
+        installBtnShort: 'Installer',
         heroBadge: 'Programme Scolaire Mauritanien',
         heroTitle: 'Plateforme Al-Kafi',
-        heroDesc: 'Une plateforme intelligente permettant aux parents d’orienter leurs enfants et d’accéder aux cours du Primaire, Collège et Lycée avec tableau interactif et quiz corrigés.',
+        heroDesc: 'Une plateforme intelligente permettant aux parents d’orienter leurs enfants et d’accéder aux cours du Primaire, Collège et Lycée avec minuteur d’étude et quiz corrigés.',
         heroCtaWizard: 'Créer un compte & Orienter',
         heroCtaLearn: 'Explorer les cours',
         wizardCardTag: 'Test d’orientation intelligent',
         wizardCardTitle: 'Comment orienter votre enfant ?',
-        wizardStep1Hint: 'Création du compte parent et profil de l’élève',
+        wizardStep1Hint: 'Compte parent, région et profil de l’élève',
         wizardStep2Hint: '5 questions rapides sur l’âge, les goûts et le niveau',
-        wizardStep3Hint: 'Personnalisation automatique des cours',
+        wizardStep3Hint: 'Cours personnalisés et suivi de progression',
         startAssessmentNow: 'Commencer l’évaluation',
         stagesTitle: 'Cycles scolaires & Applications',
         stagePrimaryTitle: 'Primaire (1AF – 6AF)',
@@ -857,29 +991,29 @@
         browseWeb: 'Voir les cours',
         feat1Title: 'Orientation intelligente',
         feat1Desc: 'Questionnaire précis pour la bonne filière.',
-        feat2Title: 'Tableau Interactif',
-        feat2Desc: 'Traçage, géométrie et courbes.',
-        feat3Title: 'Quiz Instantanés',
-        feat3Desc: 'Correction immédiate et explications.',
-        feat4Title: 'Rapide & Léger',
-        feat4Desc: 'Optimisé pour faible bande passante.',
-        tabRegister: 'Créer un compte & Orienter',
+        feat2Title: 'Minuteur d’étude',
+        feat2Desc: 'Sessions de concentration de 25 minutes.',
+        feat3Title: 'Suivi des progrès',
+        feat3Desc: 'Leçons terminées et favoris enregistrés.',
+        feat4Title: 'App installable',
+        feat4Desc: 'Installez la plateforme sur votre téléphone.',
+        tabRegister: 'Créer un compte',
         tabLogin: 'Connexion',
-        wiz1Title: 'Informations Parent & Élève',
-        wiz1Desc: 'Créez un compte puis répondez au questionnaire d’orientation.',
+        wiz1Title: 'Informations du Parent',
+        wiz1Desc: 'Créez un compte pour suivre vos enfants.',
         wiz2Title: 'Questions d’orientation',
         wiz2Desc: 'Répondez aux 5 questions pour identifier le cycle adapté.',
-        lblParentName: 'Nom du parent',
-        lblPhone: 'Téléphone (WhatsApp)',
+        lblParentName: 'Nom complet du parent',
+        lblPhone: 'Téléphone mauritanien',
         lblPassword: 'Mot de passe',
         lblStudentName: 'Nom de l’élève',
-        nextQuestionsBtn: 'Suivant : Questions',
         loginTitle: 'Connexion Parent',
         reassessBtn: 'Orienter',
         optAllStages: 'Tous',
         optPrimary: 'Primaire',
         optCollege: 'Collège',
         optLycee: 'Lycée',
+        optSaved: 'Favoris',
         optAllSubjects: 'Matières',
         optAllGrades: 'Classes',
         selectLessonHint: 'Sélectionnez une leçon pour afficher le cours et le quiz.',
@@ -980,9 +1114,12 @@
     };
 
     let savedAccount = null;
+    let savedProgress = { completed: [], bookmarks: [], quizzesPassed: [] };
     try {
-      const raw = safeStorage.get('alkafi_parent_account');
-      if (raw) savedAccount = JSON.parse(raw);
+      const rawAcc = safeStorage.get('alkafi_parent_account');
+      if (rawAcc) savedAccount = JSON.parse(rawAcc);
+      const rawProg = safeStorage.get('alkafi_progress');
+      if (rawProg) savedProgress = JSON.parse(rawProg);
     } catch {}
 
     let state = {
@@ -993,11 +1130,17 @@
       activeStage: 'all',
       activeLessonId: null,
       fontSize: 16,
-      apiBaseUrl: safeStorage.get('alkafi_api_url', ''),
+      apiBaseUrl: safeStorage.get('alkafi_api_url', DEFAULT_API_URL),
       adminToken: safeStorage.get('alkafi_admin_token', ''),
       adminLoggedIn: false,
       account: savedAccount,
-      activeStudentIdx: 0
+      activeStudentIdx: 0,
+      progress: savedProgress,
+      addingStudentMode: false,
+      deferredInstallPrompt: null,
+      timerSeconds: 1500,
+      timerRunning: false,
+      timerInterval: null
     };
 
     function showToast(msg) {
@@ -1045,15 +1188,12 @@
     function renderAccountBar() {
       const bar = document.getElementById('activeStudentBar');
       const btnLabel = document.getElementById('headerAccountLabel');
-      const logoutBtn = document.getElementById('logoutAccountBtn');
       if (!state.account || !state.account.students || state.account.students.length === 0) {
         bar.classList.add('hidden');
         btnLabel.textContent = I18N[state.lang].accountBtn;
-        logoutBtn.classList.add('hidden');
         return;
       }
       bar.classList.remove('hidden');
-      logoutBtn.classList.remove('hidden');
       const st = state.account.students[state.activeStudentIdx] || state.account.students[0];
       const stageNames = {
         primary: state.lang === 'ar' ? 'الابتدائي' : 'Primaire',
@@ -1067,6 +1207,49 @@
       sw.innerHTML = state.account.students.map((s, idx) =>
         `<option value="${idx}" ${idx === state.activeStudentIdx ? 'selected' : ''}>${s.student_name} (${s.assigned_grade})</option>`
       ).join('');
+    }
+
+    function renderAccountView() {
+      const dash = document.getElementById('accountDashboardBox');
+      const auth = document.getElementById('accountAuthCard');
+      if (state.account && !state.addingStudentMode) {
+        dash.classList.remove('hidden');
+        auth.classList.add('hidden');
+        document.getElementById('dashAvatar').textContent = (state.account.parent_name || 'و').charAt(0);
+        document.getElementById('dashParentTitle').textContent = state.account.parent_name;
+        document.getElementById('dashParentMeta').textContent = `${state.account.phone}${state.account.region ? ' • ' + state.account.region : ''}`;
+        document.getElementById('statCompleted').textContent = state.progress.completed.length;
+        document.getElementById('statBookmarks').textContent = state.progress.bookmarks.length;
+        document.getElementById('statQuizzes').textContent = state.progress.quizzesPassed.length;
+
+        const grid = document.getElementById('dashStudentsGrid');
+        const stageNames = { primary: 'الابتدائي', college: 'الإعدادي', lycee: 'الثانوي' };
+        grid.innerHTML = state.account.students.map((s, i) => `
+          <div class="rounded-2xl border ${i === state.activeStudentIdx ? 'border-brand-500 bg-brand-50/40 dark:bg-brand-950/20' : 'border-slate-200 dark:border-slate-700'} p-4 flex items-center justify-between gap-3">
+            <div>
+              <div class="font-extrabold text-sm">${s.student_name}</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">${stageNames[s.assigned_app_level]} • ${s.assigned_grade}${s.assigned_stream ? ' (' + s.assigned_stream + ')' : ''}</div>
+            </div>
+            <button type="button" data-select-student="${i}" class="px-3 py-1.5 rounded-xl text-xs font-bold ${i === state.activeStudentIdx ? 'bg-brand-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}">
+              ${i === state.activeStudentIdx ? 'نشط' : 'تفعيل'}
+            </button>
+          </div>
+        `).join('');
+
+        grid.querySelectorAll('[data-select-student]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.activeStudentIdx = Number(btn.getAttribute('data-select-student'));
+            const st = state.account.students[state.activeStudentIdx];
+            renderAccountBar();
+            renderAccountView();
+            if (st) state.activeStage = st.assigned_app_level;
+            navigate('learn');
+          });
+        });
+      } else {
+        dash.classList.add('hidden');
+        auth.classList.remove('hidden');
+      }
     }
 
     function navigate(route) {
@@ -1088,6 +1271,7 @@
         btn.classList.toggle('dark:text-brand-400', active);
         btn.classList.toggle('text-slate-500', !active);
       });
+      if (route === 'account') renderAccountView();
       if (route === 'learn') {
         populateFilterOptions();
         setStagePill(state.activeStage);
@@ -1110,9 +1294,9 @@
     }
 
     function setWizardStep(step) {
-      [1, 2, 3].forEach(n => document.getElementById(`wizStep${n}`).classList.toggle('hidden', n !== step));
-      document.getElementById('wizardStepIndicator').textContent = `الخطوة ${step} من 3`;
-      document.getElementById('wizardProgressBar').style.width = `${step * 33.33}%`;
+      [1, 2, 3, 4].forEach(n => document.getElementById(`wizStep${n}`).classList.toggle('hidden', n !== step));
+      document.getElementById('wizardStepIndicator').textContent = `الخطوة ${step} من 4`;
+      document.getElementById('wizardProgressBar').style.width = `${step * 25}%`;
     }
 
     function computeRecommendedTrack() {
@@ -1198,7 +1382,11 @@
 
       const filtered = lessonsData.filter(l => {
         if (Number(l.is_published) !== 1) return false;
-        if (stage !== 'all' && l.app_level !== stage) return false;
+        if (stage === 'saved') {
+          if (!state.progress.bookmarks.includes(l.id)) return false;
+        } else if (stage !== 'all' && l.app_level !== stage) {
+          return false;
+        }
         if (subject !== 'all' && l.subject !== subject) return false;
         const gLabel = l.stream ? `${l.grade} (${l.stream})` : l.grade;
         if (grade !== 'all' && gLabel !== grade) return false;
@@ -1211,16 +1399,17 @@
 
       const listEl = document.getElementById('lessonsList');
       if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="card-surface rounded-2xl p-6 text-center text-xs sm:text-sm text-slate-500">${state.lang === 'ar' ? 'لا توجد دروس مطابقة للبحث.' : 'Aucune leçon trouvée.'}</div>`;
+        listEl.innerHTML = `<div class="card-surface rounded-2xl p-6 text-center text-xs sm:text-sm text-slate-500">${state.lang === 'ar' ? 'لا توجد دروس مطابقة.' : 'Aucune leçon trouvée.'}</div>`;
         return;
       }
 
       listEl.innerHTML = filtered.map(l => {
         const active = state.activeLessonId === l.id;
+        const done = state.progress.completed.includes(l.id);
         const title = state.lang === 'fr' && l.title_fr ? l.title_fr : l.title;
         return `
           <button type="button" data-lesson-id="${l.id}" class="lesson-item w-full text-start card-surface rounded-2xl p-3.5 flex items-center gap-3 transition-all hover:border-brand-500 ${active ? 'ring-2 ring-brand-500 border-brand-500' : ''}">
-            <div class="w-10 h-10 rounded-xl bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-brand-400 flex items-center justify-center font-extrabold text-base shrink-0">${l.badge_char || 'ك'}</div>
+            <div class="w-10 h-10 rounded-xl ${done ? 'bg-brand-600 text-white' : 'bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-brand-400'} flex items-center justify-center font-extrabold text-base shrink-0">${done ? '✓' : (l.badge_char || 'ك')}</div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400">
                 <span>${l.subject}</span>
@@ -1246,6 +1435,21 @@
     let currentInteractiveConfig = { mode: 'trace', guideChar: 'گ' };
     let isDrawing = false;
 
+    function updateLessonActionButtons(id) {
+      const isBookmarked = state.progress.bookmarks.includes(id);
+      const isCompleted = state.progress.completed.includes(id);
+      const bIcon = document.getElementById('bookmarkIcon');
+      bIcon.setAttribute('fill', isBookmarked ? '#f59e0b' : 'none');
+      bIcon.classList.toggle('text-amber-500', isBookmarked);
+      bIcon.classList.toggle('text-slate-500', !isBookmarked);
+
+      const cBtn = document.getElementById('completeLessonBtn');
+      cBtn.classList.toggle('bg-brand-600', isCompleted);
+      cBtn.classList.toggle('text-white', isCompleted);
+      cBtn.classList.toggle('border-brand-600', isCompleted);
+      document.getElementById('completeLessonLabel').textContent = isCompleted ? 'مكتمل' : 'إتمام';
+    }
+
     function openLesson(id) {
       const lesson = lessonsData.find(l => l.id === id);
       if (!lesson) return;
@@ -1266,6 +1470,7 @@
       document.getElementById('rTitle').textContent = state.lang === 'fr' && lesson.title_fr ? lesson.title_fr : lesson.title;
       document.getElementById('rHtmlBody').innerHTML = state.lang === 'fr' && lesson.html_body_fr ? lesson.html_body_fr : lesson.html_body;
       document.getElementById('rHtmlBody').style.fontSize = `${state.fontSize}px`;
+      updateLessonActionButtons(id);
 
       try {
         currentInteractiveConfig = JSON.parse(lesson.interactive_json || '{}');
@@ -1407,6 +1612,10 @@
           if (isCorrect) {
             fb.classList.add('bg-emerald-100', 'text-emerald-800');
             fb.textContent = (state.lang === 'ar' ? 'إجابة صحيحة: ' : 'Bonne réponse : ') + (state.lang === 'fr' ? q.explanation_fr : q.explanation_ar);
+            if (!state.progress.quizzesPassed.includes(q.id)) {
+              state.progress.quizzesPassed.push(q.id);
+              safeStorage.set('alkafi_progress', JSON.stringify(state.progress));
+            }
           } else {
             fb.classList.add('bg-rose-100', 'text-rose-800');
             fb.textContent = state.lang === 'ar' ? 'حاول مرة أخرى.' : 'Réessayez.';
@@ -1506,7 +1715,7 @@
       if (!state.adminLoggedIn) {
         loginCard.classList.remove('hidden');
         ws.classList.add('hidden');
-        document.getElementById('adminApiUrl').value = state.apiBaseUrl || '';
+        document.getElementById('adminApiUrl').value = state.apiBaseUrl || DEFAULT_API_URL;
         return;
       }
       loginCard.classList.add('hidden');
@@ -1594,19 +1803,50 @@
       showToast('تم حذف الدرس');
     }
 
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      state.deferredInstallPrompt = e;
+    });
+
     window.addEventListener('DOMContentLoaded', () => {
       applyTheme();
       applyLang();
       setupCanvasEvents();
       syncFromLiveApiIfConfigured();
 
+      if ('serviceWorker' in navigator && location.hostname.endsWith('pages.dev')) {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      }
+
+      document.getElementById('installAppBtn').addEventListener('click', async () => {
+        if (state.deferredInstallPrompt) {
+          state.deferredInstallPrompt.prompt();
+          const res = await state.deferredInstallPrompt.userChoice;
+          state.deferredInstallPrompt = null;
+          if (res.outcome === 'accepted') showToast('جاري تثبيت تطبيق الكافي...');
+        } else {
+          document.getElementById('installModal').classList.remove('hidden');
+        }
+      });
+      document.getElementById('closeInstallModal').addEventListener('click', () => document.getElementById('installModal').classList.add('hidden'));
+      document.getElementById('confirmInstallModal').addEventListener('click', () => document.getElementById('installModal').classList.add('hidden'));
+
       document.getElementById('logoBtn').addEventListener('click', () => navigate('home'));
       document.getElementById('heroStartBtn').addEventListener('click', () => navigate('learn'));
-      document.getElementById('heroWizardBtn').addEventListener('click', () => { setWizardStep(1); navigate('account'); });
-      document.getElementById('heroCardStartBtn').addEventListener('click', () => { setWizardStep(1); navigate('account'); });
-      document.getElementById('headerAccountBtn').addEventListener('click', () => navigate('account'));
-      document.getElementById('reassessBtn').addEventListener('click', () => { setWizardStep(2); navigate('account'); });
-      document.getElementById('barAddStudentBtn').addEventListener('click', () => { setWizardStep(1); navigate('account'); });
+      document.getElementById('heroWizardBtn').addEventListener('click', () => { state.addingStudentMode = true; setWizardStep(1); navigate('account'); });
+      document.getElementById('heroCardStartBtn').addEventListener('click', () => { state.addingStudentMode = true; setWizardStep(1); navigate('account'); });
+      document.getElementById('headerAccountBtn').addEventListener('click', () => { state.addingStudentMode = false; navigate('account'); });
+      document.getElementById('reassessBtn').addEventListener('click', () => { state.addingStudentMode = true; setWizardStep(3); navigate('account'); });
+      document.getElementById('barAddStudentBtn').addEventListener('click', () => { state.addingStudentMode = true; setWizardStep(2); navigate('account'); });
+      document.getElementById('dashAddStudentBtn').addEventListener('click', () => { state.addingStudentMode = true; setWizardStep(2); renderAccountView(); });
+      document.getElementById('dashLogoutBtn').addEventListener('click', () => {
+        state.account = null;
+        state.addingStudentMode = false;
+        safeStorage.remove('alkafi_parent_account');
+        renderAccountBar();
+        renderAccountView();
+        showToast('تم تسجيل الخروج');
+      });
 
       document.getElementById('studentSwitcher').addEventListener('change', (e) => {
         state.activeStudentIdx = Number(e.target.value);
@@ -1618,7 +1858,10 @@
       });
 
       document.querySelectorAll('[data-route]').forEach(btn => {
-        btn.addEventListener('click', () => navigate(btn.getAttribute('data-route')));
+        btn.addEventListener('click', () => {
+          if (btn.getAttribute('data-route') === 'account') state.addingStudentMode = false;
+          navigate(btn.getAttribute('data-route'));
+        });
       });
 
       document.querySelectorAll('[data-stage-pill]').forEach(pill => {
@@ -1634,6 +1877,33 @@
 
       document.querySelectorAll('[data-legal-tab]').forEach(btn => {
         btn.addEventListener('click', () => renderLegalTab(btn.getAttribute('data-legal-tab')));
+      });
+
+      // Mauritanian Phone Carrier Detector & Password Strength
+      document.getElementById('regPhone').addEventListener('input', (e) => {
+        const val = e.target.value.replace(/\D/g, '');
+        e.target.value = val;
+        const badge = document.getElementById('phoneCarrierBadge');
+        if (val.startsWith('2')) badge.textContent = 'شنقيتل';
+        else if (val.startsWith('3')) badge.textContent = 'ماتل';
+        else if (val.startsWith('4')) badge.textContent = 'موريتل';
+        else badge.textContent = '';
+      });
+
+      document.getElementById('regPassword').addEventListener('input', (e) => {
+        const v = e.target.value;
+        const el = document.getElementById('pwdStrengthText');
+        if (!v) { el.textContent = ''; return; }
+        if (v.length < 6) { el.textContent = 'ضعيفة'; el.className = 'text-[10px] font-bold text-rose-500'; }
+        else if (v.length < 9) { el.textContent = 'متوسطة'; el.className = 'text-[10px] font-bold text-amber-500'; }
+        else { el.textContent = 'قوية'; el.className = 'text-[10px] font-bold text-emerald-600'; }
+      });
+
+      document.getElementById('togglePwdBtn').addEventListener('click', () => {
+        const inp = document.getElementById('regPassword');
+        const isPwd = inp.type === 'password';
+        inp.type = isPwd ? 'text' : 'password';
+        document.getElementById('togglePwdBtn').textContent = isPwd ? 'إخفاء' : 'عرض';
       });
 
       document.getElementById('tabRegisterBtn').addEventListener('click', () => {
@@ -1654,40 +1924,53 @@
       document.getElementById('toStep2Btn').addEventListener('click', () => {
         const pName = document.getElementById('regParentName').value.trim();
         const phone = document.getElementById('regPhone').value.trim();
-        const sName = document.getElementById('regStudentName').value.trim();
-        if (!pName || !phone || !sName) {
-          showToast(state.lang === 'ar' ? 'يرجى إدخال اسم ولي الأمر ورقم الهاتف واسم الطالب' : 'Veuillez remplir les champs obligatoires');
+        const pwd = document.getElementById('regPassword').value.trim();
+        if (!pName || phone.length < 8 || pwd.length < 4) {
+          showToast('أدخل الاسم ورقم الهاتف الموريتاني (8 أرقام) وكلمة المرور');
           return;
         }
         setWizardStep(2);
       });
       document.getElementById('backToStep1Btn').addEventListener('click', () => setWizardStep(1));
-      document.getElementById('calculateTrackBtn').addEventListener('click', () => {
-        computeRecommendedTrack();
+      document.getElementById('toStep3Btn').addEventListener('click', () => {
+        if (!document.getElementById('regStudentName').value.trim()) {
+          showToast('أدخل اسم الطالب');
+          return;
+        }
         setWizardStep(3);
       });
       document.getElementById('backToStep2Btn').addEventListener('click', () => setWizardStep(2));
+      document.getElementById('calculateTrackBtn').addEventListener('click', () => {
+        computeRecommendedTrack();
+        setWizardStep(4);
+      });
+      document.getElementById('backToStep3Btn').addEventListener('click', () => setWizardStep(3));
 
       document.getElementById('finishRegisterBtn').addEventListener('click', async () => {
         const parent_name = document.getElementById('regParentName').value.trim() || (state.account ? state.account.parent_name : 'ولي الأمر');
-        const phone = document.getElementById('regPhone').value.trim() || (state.account ? state.account.phone : '+22200000000');
+        const rawPhone = document.getElementById('regPhone').value.trim();
+        const phone = rawPhone ? `+222${rawPhone}` : (state.account ? state.account.phone : '+22200000000');
+        const region = document.getElementById('regRegion').value;
         const password = document.getElementById('regPassword').value.trim() || '123456';
         const student_name = document.getElementById('regStudentName').value.trim() || 'الطالب';
+        const age = Number(document.getElementById('regStudentAge').value || 12);
 
         const student = {
           student_name,
+          age,
           assigned_app_level: document.getElementById('finalStage').value,
           assigned_grade: document.getElementById('finalGrade').value.trim(),
           assigned_stream: document.getElementById('finalStream').value.trim()
         };
 
-        if (state.account && state.account.phone === phone) {
+        if (state.account) {
           state.account.students.push(student);
           state.activeStudentIdx = state.account.students.length - 1;
         } else {
-          state.account = { parent_name, phone, students: [student] };
+          state.account = { parent_name, phone, region, students: [student] };
           state.activeStudentIdx = 0;
         }
+        state.addingStudentMode = false;
         safeStorage.set('alkafi_parent_account', JSON.stringify(state.account));
 
         const base = (state.apiBaseUrl || '').trim().replace(/\/+$/, '');
@@ -1704,13 +1987,14 @@
         renderAccountBar();
         state.activeStage = student.assigned_app_level;
         navigate('learn');
-        showToast(state.lang === 'ar' ? `تم حفظ حساب ${student_name} وتخصيص الدروس` : `Profil de ${student_name} activé`);
+        showToast(`تم تفعيل حساب ${student_name} بنجاح`);
       });
 
       document.getElementById('doLoginBtn').addEventListener('click', async () => {
-        const phone = document.getElementById('loginPhone').value.trim();
+        const rawPhone = document.getElementById('loginPhone').value.trim();
+        const phone = `+222${rawPhone}`;
         const password = document.getElementById('loginPassword').value.trim();
-        if (!phone || !password) { showToast('أدخل رقم الهاتف وكلمة المرور'); return; }
+        if (!rawPhone || !password) { showToast('أدخل رقم الهاتف وكلمة المرور'); return; }
         const base = (state.apiBaseUrl || '').trim().replace(/\/+$/, '');
         if (base.startsWith('https://')) {
           try {
@@ -1723,6 +2007,7 @@
             if (res.ok && data.ok) {
               state.account = { ...data.parent, students: data.students };
               state.activeStudentIdx = 0;
+              state.addingStudentMode = false;
               safeStorage.set('alkafi_parent_account', JSON.stringify(state.account));
               renderAccountBar();
               navigate('learn');
@@ -1732,19 +2017,60 @@
           } catch {}
         }
         if (state.account && state.account.phone === phone) {
+          state.addingStudentMode = false;
           renderAccountBar();
           navigate('learn');
           showToast('تم تسجيل الدخول');
         } else {
-          showToast('يرجى إنشاء حساب أولاً');
+          showToast('بيانات الدخول غير مطابقة');
         }
       });
 
-      document.getElementById('logoutAccountBtn').addEventListener('click', () => {
-        state.account = null;
-        safeStorage.remove('alkafi_parent_account');
-        renderAccountBar();
-        showToast('تم تسجيل الخروج');
+      // Bookmarks, Completion & Pomodoro Timer
+      document.getElementById('bookmarkLessonBtn').addEventListener('click', () => {
+        const id = state.activeLessonId;
+        if (!id) return;
+        const idx = state.progress.bookmarks.indexOf(id);
+        if (idx === -1) { state.progress.bookmarks.push(id); showToast('تم الحفظ في المفضلة'); }
+        else { state.progress.bookmarks.splice(idx, 1); showToast('تمت الإزالة من المفضلة'); }
+        safeStorage.set('alkafi_progress', JSON.stringify(state.progress));
+        updateLessonActionButtons(id);
+        renderLessonsList();
+      });
+
+      document.getElementById('completeLessonBtn').addEventListener('click', () => {
+        const id = state.activeLessonId;
+        if (!id) return;
+        const idx = state.progress.completed.indexOf(id);
+        if (idx === -1) { state.progress.completed.push(id); showToast('أحسنت! تم تسجيل إتمام الدرس'); }
+        else { state.progress.completed.splice(idx, 1); }
+        safeStorage.set('alkafi_progress', JSON.stringify(state.progress));
+        updateLessonActionButtons(id);
+        renderLessonsList();
+      });
+
+      document.getElementById('timerToggleBtn').addEventListener('click', () => {
+        if (state.timerRunning) {
+          clearInterval(state.timerInterval);
+          state.timerRunning = false;
+          showToast('تم إيقاف مؤقت المذاكرة');
+        } else {
+          state.timerRunning = true;
+          showToast('بدأت جلسة التركيز (25 دقيقة)');
+          state.timerInterval = setInterval(() => {
+            if (state.timerSeconds > 0) {
+              state.timerSeconds--;
+              const m = String(Math.floor(state.timerSeconds / 60)).padStart(2, '0');
+              const s = String(state.timerSeconds % 60).padStart(2, '0');
+              document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+            } else {
+              clearInterval(state.timerInterval);
+              state.timerRunning = false;
+              state.timerSeconds = 1500;
+              showToast('انتهت جلسة التركيز! خذ استراحة قصيرة.');
+            }
+          }, 1000);
+        }
       });
 
       document.getElementById('langToggle').addEventListener('click', () => {
@@ -1759,9 +2085,7 @@
         applyTheme();
       });
 
-      ['filterSubject', 'filterGrade'].forEach(id => {
-        document.getElementById(id).addEventListener('change', renderLessonsList);
-      });
+      ['filterSubject', 'filterGrade'].forEach(id => document.getElementById(id).addEventListener('change', renderLessonsList));
       document.getElementById('searchInput').addEventListener('input', renderLessonsList);
 
       document.getElementById('fontIncBtn').addEventListener('click', () => {

@@ -1,0 +1,21 @@
+{
+  "name": "الكافي — المنصة التعليمية في موريتانيا",
+  "short_name": "الكافي",
+  "description": "منصة الكافي التعليمية للمنهاج الموريتاني: الابتدائي، الإعدادي، والثانوي",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1120",
+  "theme_color": "#059669",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23059669'/%3E%3Cpath d='M345 115L180 180L332 243C358 256 371 282 358 320C345 371 282 410 205 397C141 384 115 333 141 282' fill='none' stroke='%23ffffff' stroke-width='38' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M205 90L307 51' fill='none' stroke='%23fbbf24' stroke-width='38' stroke-linecap='round'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
