@@ -1412,7 +1412,7 @@
         const defaultSubjects = ['اللغة العربية', 'الرياضيات', 'الفيزياء والكيمياء', 'العلوم الطبيعية', 'اللغة الفرنسية', 'التربية الإسلامية', 'التاريخ والجغرافيا'];
         grid.innerHTML = state.account.students.map((s, i) => {
           const levelSubjects = [...new Set([...defaultSubjects, ...lessonsData.filter(l => l.app_level === s.assigned_app_level).map(l => l.subject)])];
-          const allowedList = Array.isArray(s.allowed_subjects) ? s.allowed_subjects : [];
+          const allowedList = Array.isArray(s.allowed_subjects) ? s.allowed_subjects : (typeof s.allowed_subjects === 'string' && s.allowed_subjects.startsWith('[') ? JSON.parse(s.allowed_subjects) : []);
           return `
           <div class="rounded-2xl border ${i === state.activeStudentIdx ? 'border-brand-500 bg-brand-50/40 dark:bg-brand-950/20' : 'border-slate-200 dark:border-slate-700'} p-4 space-y-3">
             <div class="flex items-center justify-between gap-2">
@@ -1641,7 +1641,8 @@
 
     function populateFilterOptions() {
       const activeSt = (state.account && state.account.students) ? (state.account.students[state.activeStudentIdx] || state.account.students[0]) : null;
-      const allowedSubj = (activeSt && Array.isArray(activeSt.allowed_subjects) && activeSt.allowed_subjects.length > 0) ? activeSt.allowed_subjects : null;
+      const rawAllowed = activeSt ? (Array.isArray(activeSt.allowed_subjects) ? activeSt.allowed_subjects : (typeof activeSt.allowed_subjects === 'string' && activeSt.allowed_subjects.startsWith('[') ? JSON.parse(activeSt.allowed_subjects) : [])) : [];
+      const allowedSubj = rawAllowed.length > 0 ? rawAllowed : null;
       const published = lessonsData.filter(l => Number(l.is_published) === 1 && (!activeSt || l.app_level === activeSt.assigned_app_level) && (!allowedSubj || allowedSubj.includes(l.subject)));
       const subjects = [...new Set(published.map(l => l.subject))];
       const grades = [...new Set(published.map(l => l.stream ? `${l.grade} (${l.stream})` : l.grade))];
@@ -1666,7 +1667,8 @@
       const q = document.getElementById('searchInput').value.trim().toLowerCase();
 
       const activeSt = (state.account && state.account.students) ? state.account.students[state.activeStudentIdx] : null;
-      const allowedSubj = (activeSt && Array.isArray(activeSt.allowed_subjects) && activeSt.allowed_subjects.length > 0) ? activeSt.allowed_subjects : null;
+      const rawAllowed = activeSt ? (Array.isArray(activeSt.allowed_subjects) ? activeSt.allowed_subjects : (typeof activeSt.allowed_subjects === 'string' && activeSt.allowed_subjects.startsWith('[') ? JSON.parse(activeSt.allowed_subjects) : [])) : [];
+      const allowedSubj = rawAllowed.length > 0 ? rawAllowed : null;
       const filtered = lessonsData.filter(l => {
         if (Number(l.is_published) !== 1) return false;
         if (allowedSubj && !allowedSubj.includes(l.subject)) return false;
@@ -2944,9 +2946,14 @@
           tgOpenLink.href = `https://t.me/${clean}?start=login`;
         });
       }
-      if (tgBtn && tgHelp) {
+      if (tgBtn) {
         tgBtn.addEventListener('click', () => {
-          tgHelp.classList.toggle('hidden');
+          const base = (state.apiBaseUrl || '').trim().replace(/\/+$/, '');
+          if (base.startsWith('https://')) {
+            window.location.href = `${base}/api/auth/telegram/login`;
+          } else if (tgHelp) {
+            tgHelp.classList.toggle('hidden');
+          }
         });
       }
 
@@ -3026,6 +3033,11 @@
         const hashParts = (window.location.hash || '').split('?');
         const hashParams = new URLSearchParams(hashParts[1] || '');
         const searchParams = new URLSearchParams(window.location.search || '');
+        const tgErr = hashParams.get('tg_error') || searchParams.get('tg_error');
+        if (tgErr) {
+          showToast('تعذر إتمام الدخول عبر تيليجرام، حاول مرة أخرى');
+          window.history.replaceState({}, '', `${window.location.pathname}#/parent`);
+        }
         const tgToken = hashParams.get('tg_token') || searchParams.get('tg_token');
         if (!tgToken) return false;
         const base = (state.apiBaseUrl || '').trim().replace(/\/+$/, '');
