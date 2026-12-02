@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>بوابة ولي الأمر — منصة الكافي للتعليم الرقمي</title>
+  <meta name="description" content="لوحة تحكم ولي الأمر المستقلة في منصة الكافي: إدارة الأبناء، تحديد المسار الدراسي، وتخصيص المواد والروابط المباشرة للطلاب." />
+  <meta name="theme-color" content="#059669" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Cairo', 'Inter', 'system-ui', 'sans-serif'] },
+          colors: { brand: { 50: '#ecfdf5', 100: '#d1fae5', 500: '#10b981', 600: '#059669', 700: '#047857', 900: '#064e3b' } }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    body { font-family: 'Cairo', system-ui, sans-serif; }
+    .card-surface { background: rgba(255,255,255,0.94); border: 1px solid rgba(15,23,42,0.08); }
+    .dark .card-surface { background: rgba(15,23,42,0.92); border-color: rgba(255,255,255,0.09); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-white/90 dark:bg-slate-950/90 border-b border-slate-200/80 dark:border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">ك</div>
+        <div>
+          <div class="font-extrabold text-sm sm:text-base leading-tight">بوابة ولي الأمر — الكافي</div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400">إدارة الأبناء وتخصيص المحتوى الدراسي</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="index.html" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800">استكشاف الدروس</a>
+        <button type="button" id="themeToggle" aria-label="الوضع الليلي" class="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg id="iconMoon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg id="iconSun" class="w-4 h-4 hidden text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8 space-y-6">
+
+    <!-- Parent Dashboard (When Logged In) -->
+    <section id="parentDash" class="hidden space-y-6">
+      <div class="card-surface rounded-3xl p-5 sm:p-7 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200/70 dark:border-slate-800 pb-4">
+          <div class="flex items-center gap-3">
+            <div id="dashAvatar" class="w-12 h-12 rounded-2xl bg-brand-600 text-white flex items-center justify-center font-extrabold text-xl">و</div>
+            <div>
+              <h1 id="dashParentName" class="text-lg font-extrabold">ولي الأمر</h1>
+              <p id="dashParentMeta" class="text-xs text-slate-500 dark:text-slate-400"></p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="copyParentUrlBtn" class="px-3 py-2 rounded-xl border border-brand-200 dark:border-brand-800 bg-brand-50 dark:bg-brand-950/30 text-brand-700 dark:text-brand-400 text-xs font-bold">نسخ رابط البوابة</button>
+            <button type="button" id="addStudentBtn" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold">+ إضافة ابن/طالبة</button>
+            <button type="button" id="logoutBtn" class="px-3.5 py-2 rounded-xl border border-rose-200 text-rose-600 text-xs font-bold">خروج</button>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/40 p-3.5 text-xs text-emerald-900 dark:text-emerald-200 flex items-center justify-between gap-3">
+          <span>حدّد المواد المسموحة لكل ابن أدناه، ثم اضغط <strong>«نسخ رابط الطالب»</strong> وأرسله له ليفتح واجهته الخاصة بالمواد التي اخترتها فقط.</span>
+        </div>
+
+        <div id="studentsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- Parent Auth & Add Student Wizard -->
+    <section id="parentAuth" class="max-w-2xl mx-auto card-surface rounded-3xl p-5 sm:p-8 shadow-sm space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/70 dark:border-slate-800 pb-4">
+        <div class="flex gap-2">
+          <button type="button" id="tabRegBtn" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-brand-600 text-white">حساب جديد / إضافة طالب</button>
+          <button type="button" id="tabLoginBtn" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-100 dark:bg-slate-800">تسجيل الدخول</button>
+        </div>
+        <button type="button" id="cancelAddBtn" class="hidden text-xs font-bold text-slate-500 hover:underline">العودة للوحة التحكم</button>
+      </div>
+
+      <!-- Quick Social Login -->
+      <div id="socialAuthBox" class="rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 p-4 space-y-2.5">
+        <div class="text-xs font-extrabold text-slate-700 dark:text-slate-200">دخول سريع لولي الأمر</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button type="button" id="tgLoginBtn" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-extrabold flex items-center justify-center gap-2">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.07-.2-.08-.06-.19-.04-.27-.02-.12.02-1.96 1.25-5.54 3.66-.52.36-1 .53-1.42.52-.47-.01-1.37-.26-2.03-.48-.82-.27-1.47-.42-1.42-.88.03-.24.37-.49 1.02-.74 4-1.74 6.67-2.89 8.01-3.45 3.81-1.59 4.6-1.87 5.12-1.88.11 0 .37.03.53.17.14.11.18.26.2.38-.01.07.01.25 0 .39z"/></svg>
+            <span>الدخول عبر تيليجرام</span>
+          </button>
+          <button type="button" id="googleLoginBtn" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-extrabold flex items-center justify-center gap-2">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 1.77 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.91 6.16-4.91z"/><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.51-1.14 2.79-2.4 3.65l3.71 2.88c2.17-2 3.71-4.95 3.71-8.77z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#34A853" d="M12 23c3.24 0 5.95-1.08 7.93-2.91l-3.71-2.88c-1.08.72-2.45 1.16-4.22 1.16-2.86 0-5.29-2.31-6.16-4.91l-3.66 2.84C3.99 20.53 7.7 23 12 23z"/></svg>
+            <span>الدخول بحساب Google</span>
+          </button>
+        </div>
+        <div id="googleSetupBox" class="hidden pt-2 border-t border-slate-200/70 dark:border-slate-800 space-y-2 text-[11px]">
+          <div class="flex flex-wrap gap-2" dir="ltr">
+            <input id="googleClientIdInput" type="text" placeholder="Google Client ID (.apps.googleusercontent.com)" class="flex-1 min-w-[180px] px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs" />
+            <button type="button" id="saveGoogleCidBtn" class="px-3 py-1.5 rounded-lg bg-brand-600 text-white font-bold text-xs">حفظ</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Register / Add Student Form -->
+      <form id="registerForm" class="space-y-4">
+        <div id="parentFieldsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-bold mb-1">اسم ولي الأمر</label>
+            <input id="regParentName" type="text" required placeholder="محمد ولد أحمد" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">رقم الهاتف (+222)</label>
+            <input id="regPhone" type="tel" maxlength="8" dir="ltr" placeholder="37239866" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">كلمة المرور</label>
+            <input id="regPassword" type="password" dir="ltr" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">الولاية</label>
+            <select id="regRegion" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs font-bold">
+              <option value="نواكشوط">نواكشوط</option><option value="نواذيبو">نواذيبو</option>
+              <option value="الحوض الشرقي">الحوض الشرقي</option><option value="الحوض الغربي">الحوض الغربي</option>
+              <option value="لعصابة">لعصابة</option><option value="گورگول">گورگول</option>
+              <option value="لبراكنة">لبراكنة</option><option value="اترارزة">اترارزة</option>
+              <option value="آدرار">آدرار</option><option value="تگانت">تگانت</option>
+              <option value="گيدي ماغا">گيدي ماغا</option><option value="تيرس زمور">تيرس زمور</option>
+              <option value="إينشيري">إينشيري</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-200/70 dark:border-slate-800 space-y-3">
+          <div class="text-xs font-extrabold text-brand-700 dark:text-brand-400">بيانات الطالب والمسار المخصص له</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold mb-1">اسم الطالب</label>
+              <input id="regStudentName" type="text" required placeholder="سيدي محمد" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">المرحلة الدراسية</label>
+              <select id="regStage" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs font-bold">
+                <option value="primary">التعليم الابتدائي (1AF – 6AF)</option>
+                <option value="college">التعليم الإعدادي (1AS – 4AS)</option>
+                <option value="lycee">التعليم الثانوي (5ème – 7ème)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">الصف الدراسي</label>
+              <input id="regGrade" type="text" value="1AF" placeholder="1AF / 4AS / 7ème" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">الشعبة (اختياري)</label>
+              <input id="regStream" type="text" placeholder="Bac M / SN / BEPC" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm" />
+            </div>
+          </div>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-extrabold shadow">حفظ وتفعيل ملف الطالب</button>
+      </form>
+
+      <!-- Login Form -->
+      <form id="loginForm" class="hidden space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-bold mb-1">رقم الهاتف (+222)</label>
+            <input id="loginPhone" type="tel" maxlength="8" dir="ltr" required placeholder="37239866" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">كلمة المرور</label>
+            <input id="loginPassword" type="password" dir="ltr" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm" />
+          </div>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-extrabold">دخول</button>
+      </form>
+    </section>
+  </main>
+
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-xs font-bold shadow-lg"></div>
+
+  <script>
+    const DEFAULT_API_URL = 'https://elkafi-web.jmali.workers.dev';
+    const safeStorage = {
+      get(k, fb = null) { try { return localStorage.getItem(k) ?? fb; } catch { return fb; } },
+      set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+      remove(k) { try { localStorage.removeItem(k); } catch {} }
+    };
+    const ALL_SUBJECTS = ['اللغة العربية', 'الرياضيات', 'الفيزياء والكيمياء', 'العلوم الطبيعية', 'اللغة الفرنسية', 'التربية الإسلامية', 'التاريخ والجغرافيا', 'الفلسفة'];
+    const STAGE_NAMES = { primary: 'التعليم الابتدائي', college: 'التعليم الإعدادي', lycee: 'التعليم الثانوي' };
+
+    let account = null;
+    try { account = JSON.parse(safeStorage.get('alkafi_parent_account', 'null')); } catch { account = null; }
+    let addingStudentMode = false;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => el.classList.add('hidden'), 3500);
+    }
+
+    function applyTheme() {
+      const dark = safeStorage.get('alkafi_theme', 'light') === 'dark';
+      document.documentElement.classList.toggle('dark', dark);
+      document.getElementById('iconMoon').classList.toggle('hidden', dark);
+      document.getElementById('iconSun').classList.toggle('hidden', !dark);
+    }
+
+    function buildStudentShareUrl(s, idx) {
+      const origin = window.location.origin;
+      const basePath = origin + window.location.pathname.replace(/parent\.html.*$/, 'student.html');
+      if (s.id && Number(s.id) > 0) {
+        return `${basePath}?id=${s.id}`;
+      }
+      const params = new URLSearchParams({
+        name: s.student_name || 'الطالب',
+        level: s.assigned_app_level || 'primary',
+        grade: s.assigned_grade || '',
+        stream: s.assigned_stream || ''
+      });
+      const allowed = Array.isArray(s.allowed_subjects) ? s.allowed_subjects : [];
+      if (allowed.length) params.set('subjects', allowed.join(','));
+      return `${basePath}?${params.toString()}`;
+    }
+
+    function render() {
+      const dash = document.getElementById('parentDash');
+      const auth = document.getElementById('parentAuth');
+      const cancelBtn = document.getElementById('cancelAddBtn');
+      const parentFields = document.getElementById('parentFieldsGrid');
+      const socialBox = document.getElementById('socialAuthBox');
+
+      if (account && !addingStudentMode) {
+        dash.classList.remove('hidden');
+        auth.classList.add('hidden');
+        document.getElementById('dashAvatar').textContent = (account.parent_name || 'و').charAt(0);
+        document.getElementById('dashParentName').textContent = account.parent_name || 'ولي الأمر';
+        document.getElementById('dashParentMeta').textContent = `${account.phone || ''}${account.region ? ' • ' + account.region : ''}`;
+
+        const grid = document.getElementById('studentsGrid');
+        const students = Array.isArray(account.students) ? account.students : [];
+        if (students.length === 0) {
+          grid.innerHTML = `<div class="sm:col-span-2 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-6 text-center text-xs text-slate-500">لم تتم إضافة أي طالب بعد — اضغط <strong>«+ إضافة ابن/طالبة»</strong> للبدء.</div>`;
+          return;
+        }
+
+        grid.innerHTML = students.map((s, i) => {
+          const allowedList = Array.isArray(s.allowed_subjects)
+            ? s.allowed_subjects
+            : (typeof s.allowed_subjects === 'string' && s.allowed_subjects.startsWith('[') ? JSON.parse(s.allowed_subjects) : []);
+          const studentUrl = buildStudentShareUrl(s, i);
+          return `
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-700 p-4 space-y-3 bg-white/70 dark:bg-slate-900/50">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="font-extrabold text-sm">${s.student_name}</div>
+                  <div class="text-xs text-slate-500 dark:text-slate-400">${STAGE_NAMES[s.assigned_app_level] || s.assigned_app_level} • ${s.assigned_grade}${s.assigned_stream ? ' (' + s.assigned_stream + ')' : ''}</div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-copy-link="${i}" class="px-3 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-[11px] font-bold">نسخ رابط الطالب</button>
+                  <a href="${studentUrl}" target="_blank" class="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-[11px] font-bold">فتح</a>
+                </div>
+              </div>
+              <div class="pt-2 border-t border-slate-200/70 dark:border-slate-800 space-y-2">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="font-bold">المواد المسموحة للطالب:</span>
+                  <span class="font-bold text-brand-600">${allowedList.length ? allowedList.length + ' مواد محددة' : 'كل المواد متاحة'}</span>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${ALL_SUBJECTS.map(subj => {
+                    const checked = allowedList.includes(subj);
+                    return `<label class="cursor-pointer inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] font-semibold ${checked ? 'border-brand-500 bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-brand-300' : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'}">
+                      <input type="checkbox" data-subj-idx="${i}" value="${subj}" ${checked ? 'checked' : ''} class="accent-brand-600 w-3 h-3" />
+                      <span>${subj}</span>
+                    </label>`;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('[data-copy-link]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-copy-link'));
+            const url = buildStudentShareUrl(students[idx], idx);
+            if (navigator.clipboard) navigator.clipboard.writeText(url).catch(() => {});
+            showToast('تم نسخ رابط الطالب — أرسله له ليرى ما حددته فقط');
+          });
+        });
+
+        grid.querySelectorAll('[data-subj-idx]').forEach(cb => {
+          cb.addEventListener('change', async () => {
+            const idx = Number(cb.getAttribute('data-subj-idx'));
+            const st = account.students[idx];
+            const selected = [...grid.querySelectorAll(`[data-subj-idx="${idx}"]:checked`)].map(el => el.value);
+            st.allowed_subjects = selected;
+            safeStorage.set('alkafi_parent_account', JSON.stringify(account));
+            render();
+            if (st.id) {
+              try {
+                await fetch(`${DEFAULT_API_URL}/api/parent/students/${st.id}`, {
+                  method: 'PUT',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    assigned_app_level: st.assigned_app_level,
+                    assigned_grade: st.assigned_grade,
+                    assigned_stream: st.assigned_stream || '',
+                    allowed_subjects: selected
+                  })
+                });
+              } catch {}
+            }
+            showToast(selected.length ? `تم تحديد ${selected.length} مواد لـ ${st.student_name}` : `تم إتاحة جميع المواد لـ ${st.student_name}`);
+          });
+        });
+      } else {
+        dash.classList.add('hidden');
+        auth.classList.remove('hidden');
+        cancelBtn.classList.toggle('hidden', !addingStudentMode);
+        parentFields.classList.toggle('hidden', addingStudentMode);
+        socialBox.classList.toggle('hidden', addingStudentMode);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      applyTheme();
+      document.getElementById('themeToggle').addEventListener('click', () => {
+        const next = safeStorage.get('alkafi_theme', 'light') === 'dark' ? 'light' : 'dark';
+        safeStorage.set('alkafi_theme', next);
+        applyTheme();
+      });
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('tg_error')) {
+        showToast('تعذر إتمام الدخول عبر تيليجرام، تأكد من إعدادات التطبيق');
+        window.history.replaceState({}, '', window.location.pathname);
+      }
+      if (params.get('tg_token')) {
+        try {
+          const res = await fetch(`${DEFAULT_API_URL}/api/auth/telegram-token`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token: params.get('tg_token') })
+          });
+          const data = await res.json();
+          if (res.ok && data.ok) {
+            account = { ...data.parent, students: data.students || [] };
+            safeStorage.set('alkafi_parent_account', JSON.stringify(account));
+            showToast('تم تسجيل الدخول عبر تيليجرام بنجاح');
+          }
+        } catch {}
+        window.history.replaceState({}, '', window.location.pathname);
+      }
+
+      document.getElementById('tgLoginBtn').addEventListener('click', () => {
+        window.location.href = `${DEFAULT_API_URL}/api/auth/telegram/login`;
+      });
+
+      document.getElementById('googleLoginBtn').addEventListener('click', () => {
+        const cid = safeStorage.get('alkafi_google_cid', '').trim();
+        if (cid && window.google?.accounts?.id) {
+          window.google.accounts.id.initialize({
+            client_id: cid,
+            callback: async (resp) => {
+              const res = await fetch(`${DEFAULT_API_URL}/api/auth/google`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ credential: resp.credential })
+              });
+              const data = await res.json();
+              if (res.ok && data.ok) {
+                account = { ...data.parent, students: data.students || [] };
+                safeStorage.set('alkafi_parent_account', JSON.stringify(account));
+                render();
+                showToast('تم تسجيل الدخول بحساب Google');
+              }
+            }
+          });
+          window.google.accounts.id.prompt();
+        } else {
+          document.getElementById('googleSetupBox').classList.toggle('hidden');
+        }
+      });
+
+      document.getElementById('saveGoogleCidBtn').addEventListener('click', () => {
+        const val = document.getElementById('googleClientIdInput').value.trim();
+        if (!val) return;
+        safeStorage.set('alkafi_google_cid', val);
+        document.getElementById('googleSetupBox').classList.add('hidden');
+        showToast('تم حفظ معرف Google — اضغط الدخول بحساب Google الآن');
+      });
+
+      document.getElementById('tabRegBtn').addEventListener('click', () => {
+        document.getElementById('registerForm').classList.remove('hidden');
+        document.getElementById('loginForm').classList.add('hidden');
+      });
+      document.getElementById('tabLoginBtn').addEventListener('click', () => {
+        document.getElementById('registerForm').classList.add('hidden');
+        document.getElementById('loginForm').classList.remove('hidden');
+      });
+
+      document.getElementById('addStudentBtn').addEventListener('click', () => { addingStudentMode = true; render(); });
+      document.getElementById('cancelAddBtn').addEventListener('click', () => { addingStudentMode = false; render(); });
+      document.getElementById('logoutBtn').addEventListener('click', () => {
+        account = null;
+        safeStorage.remove('alkafi_parent_account');
+        render();
+      });
+      document.getElementById('copyParentUrlBtn').addEventListener('click', () => {
+        const u = window.location.origin + window.location.pathname;
+        if (navigator.clipboard) navigator.clipboard.writeText(u).catch(() => {});
+        showToast('تم نسخ رابط بوابة ولي الأمر');
+      });
+
+      document.getElementById('registerForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const parent_name = addingStudentMode && account ? account.parent_name : document.getElementById('regParentName').value.trim();
+        const rawPhone = document.getElementById('regPhone').value.trim();
+        const phone = addingStudentMode && account ? account.phone : `+222${rawPhone}`;
+        const password = document.getElementById('regPassword').value.trim() || '123456';
+        const region = document.getElementById('regRegion').value;
+        const student = {
+          student_name: document.getElementById('regStudentName').value.trim(),
+          age: 12,
+          assigned_app_level: document.getElementById('regStage').value,
+          assigned_grade: document.getElementById('regGrade').value.trim() || '1AF',
+          assigned_stream: document.getElementById('regStream').value.trim(),
+          allowed_subjects: []
+        };
+        try {
+          const res = await fetch(`${DEFAULT_API_URL}/api/auth/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ parent_name, phone, password, student })
+          });
+          const data = await res.json();
+          if (data.student_id) student.id = data.student_id;
+          if (!account) account = { id: data.parent_id, parent_name, phone, region, students: [student] };
+          else account.students.push(student);
+        } catch {
+          if (!account) account = { parent_name, phone, region, students: [student] };
+          else account.students.push(student);
+        }
+        addingStudentMode = false;
+        safeStorage.set('alkafi_parent_account', JSON.stringify(account));
+        render();
+        showToast('تم حفظ ملف الطالب بنجاح');
+      });
+
+      document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const phone = `+222${document.getElementById('loginPhone').value.trim()}`;
+        const password = document.getElementById('loginPassword').value.trim();
+        try {
+          const res = await fetch(`${DEFAULT_API_URL}/api/auth/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ phone, password })
+          });
+          const data = await res.json();
+          if (res.ok && data.ok) {
+            account = { ...data.parent, students: data.students || [] };
+            safeStorage.set('alkafi_parent_account', JSON.stringify(account));
+            render();
+            showToast('تم تسجيل الدخول بنجاح');
+            return;
+          }
+        } catch {}
+        showToast('بيانات الدخول غير مطابقة');
+      });
+
+      render();
+    });
+  </script>
+</body>
+</html>

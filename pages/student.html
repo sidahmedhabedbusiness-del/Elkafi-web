@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>بوابة الطالب — منصة الكافي للتعليم الرقمي</title>
+  <meta name="description" content="واجهة الطالب المخصصة في منصة الكافي: الدروس والمواد المحددة من ولي الأمر مع الصوت المسجل والاختبارات." />
+  <meta name="theme-color" content="#059669" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Cairo', 'Inter', 'system-ui', 'sans-serif'] },
+          colors: { brand: { 50: '#ecfdf5', 100: '#d1fae5', 500: '#10b981', 600: '#059669', 700: '#047857', 900: '#064e3b' } }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Cairo', system-ui, sans-serif; }
+    .card-surface { background: rgba(255,255,255,0.94); border: 1px solid rgba(15,23,42,0.08); }
+    .dark .card-surface { background: rgba(15,23,42,0.92); border-color: rgba(255,255,255,0.09); }
+    .lesson-html { line-height: 1.85; word-break: break-word; }
+    .lesson-html h3 { font-size: 1.05em; font-weight: 800; margin: 0.75em 0 0.35em; color: #047857; }
+    .dark .lesson-html h3 { color: #34d399; }
+    .lesson-html ul { list-style: disc; padding-inline-start: 1.4em; margin: 0.45em 0; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
+
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-white/90 dark:bg-slate-950/90 border-b border-slate-200/80 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center font-extrabold text-lg">ك</div>
+        <div>
+          <div id="studentHeaderTitle" class="font-extrabold text-sm sm:text-base leading-tight">بوابة الطالب — الكافي</div>
+          <div id="studentHeaderMeta" class="text-[11px] text-brand-700 dark:text-brand-400 font-bold">مسار تعليمي مخصص</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" id="timerBtn" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span id="timerTxt" dir="ltr">25:00</span>
+        </button>
+        <button type="button" id="themeToggle" aria-label="الوضع الليلي" class="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-center">
+          <svg id="iconMoon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg id="iconSun" class="w-4 h-4 hidden text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 space-y-4">
+    <!-- Filter Bar -->
+    <div id="filterBar" class="card-surface rounded-2xl p-3.5 flex flex-wrap items-center gap-2.5">
+      <input id="searchInput" type="search" placeholder="ابحث في دروسك..." class="flex-1 min-w-[180px] px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs sm:text-sm" />
+      <select id="subjectFilter" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs font-bold">
+        <option value="all">جميع المواد المسموحة</option>
+      </select>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div id="lessonsList" class="lg:col-span-4 space-y-2.5"></div>
+
+      <div id="readerCard" class="hidden lg:block lg:col-span-8 card-surface rounded-3xl p-4 sm:p-6 space-y-4">
+        <button type="button" id="backToListBtn" class="lg:hidden px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">→ العودة لقائمة الدروس</button>
+        <div id="readerEmpty" class="py-12 text-center text-xs sm:text-sm text-slate-500">اختر درساً من القائمة لعرض الشرح والصوت المسجل والاختبار.</div>
+        <div id="readerBodyWrap" class="hidden space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-2 border-b border-slate-200/70 dark:border-slate-800 pb-3">
+            <div>
+              <div id="rMeta" class="text-[11px] font-bold text-brand-600 dark:text-brand-400"></div>
+              <h2 id="rTitle" class="text-lg sm:text-xl font-extrabold"></h2>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="speakBtn" class="px-3 py-1.5 rounded-xl bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-400 text-xs font-bold">استماع</button>
+              <button type="button" id="doneBtn" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">إتمام الدرس</button>
+            </div>
+          </div>
+
+          <div id="rAudioBox" class="hidden rounded-2xl border border-brand-200 dark:border-brand-800 bg-brand-50/40 dark:bg-brand-950/20 p-3 space-y-1.5">
+            <div class="text-xs font-extrabold text-brand-700 dark:text-brand-400">التسجيل الصوتي للدرس:</div>
+            <audio id="rAudioPlayer" controls class="w-full h-9"></audio>
+          </div>
+
+          <div id="rVideoBox" class="hidden rounded-2xl overflow-hidden aspect-video bg-slate-950">
+            <iframe id="rVideoFrame" class="w-full h-full" src="" frameborder="0" allowfullscreen></iframe>
+          </div>
+
+          <div id="rDrawingBox" class="hidden rounded-2xl border border-slate-200 dark:border-slate-700 p-3 text-center bg-white dark:bg-slate-900">
+            <img id="rDrawingImg" src="" alt="رسم الدرس" class="max-w-full max-h-64 mx-auto rounded-xl" />
+          </div>
+
+          <div id="rHtml" class="lesson-html text-sm sm:text-base"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold shadow-lg"></div>
+
+  <script>
+    const DEFAULT_API_URL = 'https://elkafi-web.jmali.workers.dev';
+    const STAGE_NAMES = { primary: 'الابتدائي', college: 'الإعدادي', lycee: 'الثانوي' };
+    const safeStorage = {
+      get(k, fb = null) { try { return localStorage.getItem(k) ?? fb; } catch { return fb; } },
+      set(k, v) { try { localStorage.setItem(k, v); } catch {} }
+    };
+
+    let studentProfile = null;
+    let lessons = [];
+    let activeId = null;
+    let completed = [];
+    try { completed = JSON.parse(safeStorage.get('alkafi_student_done', '[]')); } catch { completed = []; }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    function applyTheme() {
+      const dark = safeStorage.get('alkafi_theme', 'light') === 'dark';
+      document.documentElement.classList.toggle('dark', dark);
+      document.getElementById('iconMoon').classList.toggle('hidden', dark);
+      document.getElementById('iconSun').classList.toggle('hidden', !dark);
+    }
+
+    async function loadStudentProfile() {
+      const p = new URLSearchParams(window.location.search);
+      const idParam = p.get('id');
+      if (idParam) {
+        try {
+          const res = await fetch(`${DEFAULT_API_URL}/api/public/student/${encodeURIComponent(idParam)}`);
+          const data = await res.json();
+          if (res.ok && data.ok && data.student) {
+            studentProfile = data.student;
+            if (typeof studentProfile.allowed_subjects === 'string') {
+              try { studentProfile.allowed_subjects = JSON.parse(studentProfile.allowed_subjects); } catch { studentProfile.allowed_subjects = []; }
+            }
+          }
+        } catch {}
+      }
+      if (!studentProfile && (p.get('level') || p.get('name'))) {
+        studentProfile = {
+          student_name: p.get('name') || 'الطالب',
+          assigned_app_level: p.get('level') || '',
+          assigned_grade: p.get('grade') || '',
+          assigned_stream: p.get('stream') || '',
+          allowed_subjects: p.get('subjects') ? p.get('subjects').split(',').map(s => s.trim()).filter(Boolean) : []
+        };
+      }
+      if (studentProfile) {
+        document.getElementById('studentHeaderTitle').textContent = `مرحباً ${studentProfile.student_name}`;
+        const stLabel = STAGE_NAMES[studentProfile.assigned_app_level] || '';
+        const subjCount = Array.isArray(studentProfile.allowed_subjects) && studentProfile.allowed_subjects.length
+          ? ` • ${studentProfile.allowed_subjects.length} مواد مخصصة` : '';
+        document.getElementById('studentHeaderMeta').textContent = `${stLabel}${studentProfile.assigned_grade ? ' (' + studentProfile.assigned_grade + ')' : ''}${subjCount}`;
+      }
+    }
+
+    function getFilteredLessons() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const subj = document.getElementById('subjectFilter').value;
+      const allowed = (studentProfile && Array.isArray(studentProfile.allowed_subjects) && studentProfile.allowed_subjects.length)
+        ? studentProfile.allowed_subjects : null;
+
+      return lessons.filter(l => {
+        if (Number(l.is_published) !== 1) return false;
+        if (studentProfile && studentProfile.assigned_app_level && l.app_level !== studentProfile.assigned_app_level) return false;
+        if (allowed && !allowed.includes(l.subject)) return false;
+        if (subj !== 'all' && l.subject !== subj) return false;
+        if (q && !`${l.title} ${l.subject} ${l.grade}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+    }
+
+    function renderList() {
+      const list = getFilteredLessons();
+      const el = document.getElementById('lessonsList');
+      if (!list.length) {
+        el.innerHTML = `<div class="card-surface rounded-2xl p-6 text-center text-xs text-slate-500">لا توجد دروس متاحة ضمن المسار أو المواد المحددة حالياً.</div>`;
+        return;
+      }
+      el.innerHTML = list.map(l => `
+        <button type="button" data-lid="${l.id}" class="w-full text-start card-surface rounded-2xl p-3.5 transition-all ${activeId === l.id ? 'ring-2 ring-brand-500' : 'hover:shadow-sm'}">
+          <div class="flex items-center justify-between text-[11px] text-brand-600 dark:text-brand-400 font-bold mb-1">
+            <span>${l.subject} • ${l.grade}</span>
+            <span>${completed.includes(l.id) ? '✓ مكتمل' : ''}</span>
+          </div>
+          <div class="font-extrabold text-sm">${l.title}</div>
+        </button>
+      `).join('');
+      el.querySelectorAll('[data-lid]').forEach(b => b.addEventListener('click', () => openLesson(Number(b.getAttribute('data-lid')))));
+    }
+
+    function openLesson(id) {
+      const l = lessons.find(x => x.id === id);
+      if (!l) return;
+      activeId = id;
+      renderList();
+      if (window.innerWidth < 1024) {
+        document.getElementById('lessonsList').classList.add('hidden');
+        document.getElementById('filterBar').classList.add('hidden');
+        document.getElementById('readerCard').classList.remove('hidden');
+      }
+      document.getElementById('readerEmpty').classList.add('hidden');
+      document.getElementById('readerBodyWrap').classList.remove('hidden');
+      document.getElementById('rMeta').textContent = `${l.subject} • ${l.grade}${l.week_label ? ' • ' + l.week_label : ''}`;
+      document.getElementById('rTitle').textContent = l.title;
+      document.getElementById('rHtml').innerHTML = l.html_body || '';
+
+      const aBox = document.getElementById('rAudioBox');
+      const aPlayer = document.getElementById('rAudioPlayer');
+      if (l.audio_data && l.audio_data.trim()) {
+        aPlayer.src = l.audio_data.trim();
+        aBox.classList.remove('hidden');
+      } else {
+        aPlayer.pause();
+        aPlayer.removeAttribute('src');
+        aBox.classList.add('hidden');
+      }
+
+      const vBox = document.getElementById('rVideoBox');
+      const vFrame = document.getElementById('rVideoFrame');
+      const ytMatch = (l.youtube_url || '').match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{11})/);
+      if (ytMatch) { vFrame.src = `https://www.youtube-nocookie.com/embed/${ytMatch[1]}`; vBox.classList.remove('hidden'); }
+      else { vFrame.src = ''; vBox.classList.add('hidden'); }
+
+      const dBox = document.getElementById('rDrawingBox');
+      const dImg = document.getElementById('rDrawingImg');
+      if (l.drawing_data && l.drawing_data.trim()) { dImg.src = l.drawing_data.trim(); dBox.classList.remove('hidden'); }
+      else { dImg.src = ''; dBox.classList.add('hidden'); }
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      applyTheme();
+      document.getElementById('themeToggle').addEventListener('click', () => {
+        const next = safeStorage.get('alkafi_theme', 'light') === 'dark' ? 'light' : 'dark';
+        safeStorage.set('alkafi_theme', next);
+        applyTheme();
+      });
+
+      await loadStudentProfile();
+      try {
+        const res = await fetch(`${DEFAULT_API_URL}/api/lessons?_=${Date.now()}`);
+        const data = await res.json();
+        if (data.ok && Array.isArray(data.lessons)) lessons = data.lessons;
+      } catch {}
+
+      const allowed = (studentProfile && Array.isArray(studentProfile.allowed_subjects) && studentProfile.allowed_subjects.length)
+        ? studentProfile.allowed_subjects : null;
+      const subjs = [...new Set(lessons.filter(l => (!studentProfile?.assigned_app_level || l.app_level === studentProfile.assigned_app_level) && (!allowed || allowed.includes(l.subject))).map(l => l.subject))];
+      document.getElementById('subjectFilter').innerHTML = '<option value="all">جميع المواد المسموحة</option>' + subjs.map(s => `<option value="${s}">${s}</option>`).join('');
+
+      document.getElementById('searchInput').addEventListener('input', renderList);
+      document.getElementById('subjectFilter').addEventListener('change', renderList);
+      document.getElementById('backToListBtn').addEventListener('click', () => {
+        document.getElementById('lessonsList').classList.remove('hidden');
+        document.getElementById('filterBar').classList.remove('hidden');
+        document.getElementById('readerCard').classList.add('hidden');
+      });
+      document.getElementById('speakBtn').addEventListener('click', () => {
+        const l = lessons.find(x => x.id === activeId);
+        const ap = document.getElementById('rAudioPlayer');
+        if (l?.audio_data && ap) { ap.paused ? ap.play() : ap.pause(); return; }
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(document.getElementById('rTitle').textContent + '. ' + document.getElementById('rHtml').innerText);
+          u.lang = 'ar-SA';
+          window.speechSynthesis.speak(u);
+        }
+      });
+      document.getElementById('doneBtn').addEventListener('click', () => {
+        if (!activeId) return;
+        if (!completed.includes(activeId)) completed.push(activeId);
+        safeStorage.set('alkafi_student_done', JSON.stringify(completed));
+        renderList();
+        showToast('أحسنت! تم تسجيل إتمام الدرس');
+      });
+
+      let secs = 1500, running = false, iv = null;
+      document.getElementById('timerBtn').addEventListener('click', () => {
+        if (running) { clearInterval(iv); running = false; showToast('تم إيقاف المؤقت'); }
+        else {
+          running = true;
+          iv = setInterval(() => {
+            if (secs > 0) { secs--; document.getElementById('timerTxt').textContent = `${String(Math.floor(secs/60)).padStart(2,'0')}:${String(secs%60).padStart(2,'0')}`; }
+            else { clearInterval(iv); running = false; secs = 1500; showToast('انتهت جلسة المذاكرة'); }
+          }, 1000);
+        }
+      });
+
+      renderList();
+    });
+  </script>
+</body>
+</html>
