@@ -805,6 +805,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
             <button type="button" data-admin-tab="lessons" class="admin-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white whitespace-nowrap">الدروس والاختبارات</button>
+            <button type="button" data-admin-tab="users" class="admin-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 whitespace-nowrap">المستخدمون</button>
             <button type="button" data-admin-tab="subs" class="admin-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 whitespace-nowrap">الاشتراكات المحلية</button>
             <button type="button" data-admin-tab="deletions" class="admin-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 whitespace-nowrap">طلبات الحذف</button>
           </div>
@@ -938,6 +939,7 @@
         </form>
 
         <div id="adminLessonsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        <div id="adminUsersList" class="hidden grid grid-cols-1 md:grid-cols-2 gap-3"></div>
         <div id="adminSubsList" class="hidden space-y-3"></div>
         <div id="adminDeletionsList" class="hidden space-y-3"></div>
       </div>
@@ -1865,6 +1867,11 @@
           const identifier = document.getElementById('delIdentifier').value.trim();
           const app_level = document.getElementById('delApp').value;
           const reason = document.getElementById('delReason').value.trim();
+          try {
+            const localDels = JSON.parse(safeStorage.get('alkafi_local_deletions', '[]'));
+            localDels.unshift({ id: Date.now(), identifier, app_level, reason, status: 'pending', created_at: new Date().toISOString().slice(0, 16).replace('T', ' ') });
+            safeStorage.set('alkafi_local_deletions', JSON.stringify(localDels));
+          } catch {}
           const base = (state.apiBaseUrl || '').trim().replace(/\/+$/, '');
           if (base.startsWith('https://')) {
             try {
@@ -2389,11 +2396,47 @@
           });
           document.getElementById('adminLessonsList').classList.toggle('hidden', t !== 'lessons');
           document.getElementById('adminLessonsFilterRow').classList.toggle('hidden', t !== 'lessons');
+          document.getElementById('adminUsersList').classList.toggle('hidden', t !== 'users');
           document.getElementById('adminSubsList').classList.toggle('hidden', t !== 'subs');
           document.getElementById('adminDeletionsList').classList.toggle('hidden', t !== 'deletions');
 
           const base = (state.apiBaseUrl || '').trim().replace(/\/+$/, '');
-          if (t === 'subs') {
+          if (t === 'users') {
+            const box = document.getElementById('adminUsersList');
+            let users = [];
+            if (base.startsWith('https://') && state.adminToken) {
+              try {
+                const r = await fetch(`${base}/api/admin/users`, { headers: { 'Authorization': `Bearer ${state.adminToken}` } });
+                const d = await r.json();
+                if (r.status === 401) {
+                  box.innerHTML = '<div class="card-surface rounded-2xl p-4 text-xs text-rose-600 font-bold">رمز الدخول غير صحيح أو انتهت الجلسة.</div>';
+                  return;
+                }
+                if (d.ok && Array.isArray(d.users)) users = d.users;
+              } catch {}
+            }
+            if (users.length === 0 && state.account) {
+              users = [{ id: 1, parent_name: state.account.parent_name, phone: state.account.phone, created_at: 'محلي', students: state.account.students || [] }];
+            }
+            if (users.length === 0) {
+              box.innerHTML = '<div class="card-surface rounded-2xl p-4 text-xs text-slate-500">لا يوجد مستخدمون مسجلون حالياً.</div>';
+            } else {
+              box.innerHTML = users.map(u => `
+                <div class="card-surface rounded-2xl p-4 space-y-2.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <div class="font-extrabold text-sm">${u.parent_name}</div>
+                      <div class="text-xs text-slate-500" dir="ltr">${u.phone}</div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-brand-400 text-[11px] font-bold">${(u.students || []).length} طالب</span>
+                  </div>
+                  <div class="space-y-1">
+                    ${(u.students || []).map(st => `<div class="text-xs bg-slate-50 dark:bg-slate-800/60 rounded-xl px-3 py-1.5 font-semibold">${st.student_name} • ${st.assigned_app_level} (${st.assigned_grade}${st.assigned_stream ? ' - ' + st.assigned_stream : ''})</div>`).join('')}
+                  </div>
+                </div>
+              `).join('');
+            }
+          } else if (t === 'subs') {
             const box = document.getElementById('adminSubsList');
             box.innerHTML = '<div class="card-surface rounded-2xl p-4 text-xs text-slate-500">لا توجد طلبات اشتراك (بنكيلي / السداد / مصرفي / كليك) حالياً.</div>';
             if (base.startsWith('https://') && state.adminToken) {
@@ -2407,15 +2450,34 @@
             }
           } else if (t === 'deletions') {
             const box = document.getElementById('adminDeletionsList');
-            box.innerHTML = '<div class="card-surface rounded-2xl p-4 text-xs text-slate-500">لا توجد طلبات حذف حسابات حالياً.</div>';
+            let reqs = [];
             if (base.startsWith('https://') && state.adminToken) {
               try {
                 const r = await fetch(`${base}/api/admin/deletion-requests`, { headers: { 'Authorization': `Bearer ${state.adminToken}` } });
-                const d = await r.json();
-                if (d.ok && d.requests.length) {
-                  box.innerHTML = d.requests.map(req => `<div class="card-surface rounded-2xl p-4 text-xs"><strong>${req.identifier}</strong> (${req.app_level}) — ${req.reason || 'بدون سبب'}</div>`).join('');
+                if (r.status === 401) {
+                  box.innerHTML = '<div class="card-surface rounded-2xl p-4 text-xs text-rose-600 font-bold">رمز الدخول غير صحيح للوصول إلى الخادم.</div>';
+                  return;
                 }
+                const d = await r.json();
+                if (d.ok && Array.isArray(d.requests)) reqs = d.requests;
               } catch {}
+            }
+            try {
+              const localReqs = JSON.parse(safeStorage.get('alkafi_local_deletions', '[]'));
+              if (reqs.length === 0 && localReqs.length > 0) reqs = localReqs;
+            } catch {}
+            if (reqs.length === 0) {
+              box.innerHTML = '<div class="card-surface rounded-2xl p-4 text-xs text-slate-500">لا توجد طلبات حذف حسابات حالياً.</div>';
+            } else {
+              box.innerHTML = reqs.map(req => `
+                <div class="card-surface rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div>
+                    <div class="font-extrabold text-sm">${req.identifier}</div>
+                    <div class="text-slate-500 mt-0.5">التطبيق: ${req.app_level} • ${req.reason || 'بدون سبب'}</div>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 font-bold">${req.status || 'pending'}</span>
+                </div>
+              `).join('');
             }
           }
         });
