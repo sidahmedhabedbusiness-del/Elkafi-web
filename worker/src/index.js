@@ -232,6 +232,55 @@ export default {
           return json({ ok: true, lessons: results });
         }
 
+        // Bulk insert lessons
+        if (path === "/api/admin/lessons/bulk" && request.method === "POST") {
+          const body = await request.json();
+          const items = Array.isArray(body.lessons) ? body.lessons : [];
+          if (items.length === 0) {
+            return json({ ok: false, error: "No lessons provided" }, 400);
+          }
+
+          const stmt = env.DB.prepare(
+            `INSERT INTO lessons
+            (app_level, grade, stream, subject, week_label, title, title_fr, badge_char, html_body, html_body_fr, interactive_json, youtube_url, drawing_data, is_published)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+          );
+
+          const batch = [];
+          for (const item of items) {
+            if (!item.app_level || !item.grade || !item.subject || !item.title || !item.html_body) {
+              continue;
+            }
+            batch.push(
+              stmt.bind(
+                item.app_level,
+                item.grade,
+                item.stream || "",
+                item.subject,
+                item.week_label || "",
+                item.title,
+                item.title_fr || "",
+                item.badge_char || "ك",
+                item.html_body,
+                item.html_body_fr || "",
+                typeof item.interactive_json === "string"
+                  ? item.interactive_json
+                  : JSON.stringify(item.interactive_json || {}),
+                item.youtube_url || "",
+                item.drawing_data || "",
+                item.is_published ? 1 : 0
+              )
+            );
+          }
+
+          if (batch.length === 0) {
+            return json({ ok: false, error: "No valid lessons in batch" }, 400);
+          }
+
+          await env.DB.batch(batch);
+          return json({ ok: true, inserted: batch.length }, 201);
+        }
+
         // Create lesson
         if (path === "/api/admin/lessons" && request.method === "POST") {
           const body = await request.json();
