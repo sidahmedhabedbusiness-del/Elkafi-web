@@ -199,7 +199,7 @@
       <div class="space-y-4">
         <h2 class="text-lg sm:text-2xl font-extrabold" data-i18n="stagesTitle">المراحل الدراسية وتطبيقات الأندرويد</h2>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="card-surface rounded-3xl p-5 flex flex-col justify-between gap-4 hover:shadow-md transition-shadow">
+          <div data-stage-card="primary" class="card-surface rounded-3xl p-5 flex flex-col justify-between gap-4 hover:shadow-md transition-shadow">
             <div class="space-y-2">
               <div class="w-11 h-11 rounded-2xl bg-emerald-100 dark:bg-emerald-900/40 text-brand-700 dark:text-brand-400 flex items-center justify-center">
                 <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
@@ -216,7 +216,7 @@
             </div>
           </div>
 
-          <div class="card-surface rounded-3xl p-5 flex flex-col justify-between gap-4 hover:shadow-md transition-shadow">
+          <div data-stage-card="college" class="card-surface rounded-3xl p-5 flex flex-col justify-between gap-4 hover:shadow-md transition-shadow">
             <div class="space-y-2">
               <div class="w-11 h-11 rounded-2xl bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 flex items-center justify-center">
                 <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
@@ -233,7 +233,7 @@
             </div>
           </div>
 
-          <div class="card-surface rounded-3xl p-5 flex flex-col justify-between gap-4 hover:shadow-md transition-shadow">
+          <div data-stage-card="lycee" class="card-surface rounded-3xl p-5 flex flex-col justify-between gap-4 hover:shadow-md transition-shadow">
             <div class="space-y-2">
               <div class="w-11 h-11 rounded-2xl bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-400 flex items-center justify-center">
                 <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
@@ -1222,12 +1222,40 @@
       renderLegalTab(state.legalTab);
     }
 
+    function applyStudentTrackIsolation() {
+      const activeSt = (state.account && state.account.students && state.account.students.length > 0)
+        ? (state.account.students[state.activeStudentIdx] || state.account.students[0])
+        : null;
+
+      // Home stage cards: show ONLY active student's stage when logged in
+      document.querySelectorAll('[data-stage-card]').forEach(card => {
+        const cardStage = card.getAttribute('data-stage-card');
+        card.classList.toggle('hidden', Boolean(activeSt && cardStage !== activeSt.assigned_app_level));
+      });
+
+      // Learn stage pills: hide other stages & 'all' when logged in so student only sees their track + saved
+      document.querySelectorAll('[data-stage-pill]').forEach(pill => {
+        const pStage = pill.getAttribute('data-stage-pill');
+        if (!activeSt) {
+          pill.classList.remove('hidden');
+        } else {
+          const allowed = (pStage === activeSt.assigned_app_level || pStage === 'saved');
+          pill.classList.toggle('hidden', !allowed);
+        }
+      });
+
+      if (activeSt && state.activeStage !== 'saved') {
+        state.activeStage = activeSt.assigned_app_level;
+      }
+    }
+
     function renderAccountBar() {
       const bar = document.getElementById('activeStudentBar');
       const btnLabel = document.getElementById('headerAccountLabel');
       if (!state.account || !state.account.students || state.account.students.length === 0) {
         bar.classList.add('hidden');
         btnLabel.textContent = I18N[state.lang].accountBtn;
+        applyStudentTrackIsolation();
         return;
       }
       bar.classList.remove('hidden');
@@ -1244,6 +1272,7 @@
       sw.innerHTML = state.account.students.map((s, idx) =>
         `<option value="${idx}" ${idx === state.activeStudentIdx ? 'selected' : ''}>${s.student_name} (${s.assigned_grade})</option>`
       ).join('');
+      applyStudentTrackIsolation();
     }
 
     function renderAccountView() {
@@ -1398,7 +1427,8 @@
     }
 
     function populateFilterOptions() {
-      const published = lessonsData.filter(l => Number(l.is_published) === 1);
+      const activeSt = (state.account && state.account.students) ? (state.account.students[state.activeStudentIdx] || state.account.students[0]) : null;
+      const published = lessonsData.filter(l => Number(l.is_published) === 1 && (!activeSt || l.app_level === activeSt.assigned_app_level));
       const subjects = [...new Set(published.map(l => l.subject))];
       const grades = [...new Set(published.map(l => l.stream ? `${l.grade} (${l.stream})` : l.grade))];
 
@@ -1973,7 +2003,11 @@
         state.activeStudentIdx = Number(e.target.value);
         const st = state.account.students[state.activeStudentIdx];
         if (st) {
+          state.activeLessonId = null;
+          document.getElementById('readerContent').classList.add('hidden');
+          document.getElementById('readerEmpty').classList.remove('hidden');
           renderAccountBar();
+          populateFilterOptions();
           setStagePill(st.assigned_app_level);
         }
       });
