@@ -676,6 +676,16 @@
               </div>
             </div>
 
+            <!-- YouTube Video Player -->
+            <div id="rVideoBox" class="hidden rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 aspect-video bg-slate-950">
+              <iframe id="rVideoFrame" class="w-full h-full" src="" title="فيديو الدرس" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+
+            <!-- Developer Illustration / Drawing -->
+            <div id="rDrawingBox" class="hidden rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 p-3 text-center">
+              <img id="rDrawingImg" src="" alt="رسم توضيحي للدرس" class="max-w-full h-auto mx-auto rounded-xl max-h-72 object-contain" />
+            </div>
+
             <div id="rHtmlBody" class="prose prose-sm sm:prose-base dark:prose-invert max-w-none leading-relaxed space-y-3" style="font-size: 16px;"></div>
 
             <!-- Interactive Canvas Lab -->
@@ -806,6 +816,33 @@
               <textarea id="fHtmlFr" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs font-mono" dir="ltr">&lt;h3&gt;Résumé&lt;/h3&gt;&lt;p&gt;Contenu en français...&lt;/p&gt;</textarea>
             </div>
           </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold mb-1">رابط فيديو يوتيوب (اختياري)</label>
+              <input id="fYoutubeUrl" type="url" dir="ltr" placeholder="https://www.youtube.com/watch?v=..." class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">رابط صورة أو رسم (اختياري)</label>
+              <input id="fDrawingUrl" type="text" dir="ltr" placeholder="https://... أو استخدم لوحة الرسم أدناه" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs" />
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-700 p-3 space-y-2 bg-slate-50/70 dark:bg-slate-900/40">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold">لوحة رسم المطور (ارسم شكلاً توضيحياً للدرس)</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-pen-color="#059669" class="w-5 h-5 rounded-full bg-emerald-600 ring-2 ring-offset-1 ring-emerald-600"></button>
+                <button type="button" data-pen-color="#f59e0b" class="w-5 h-5 rounded-full bg-amber-500"></button>
+                <button type="button" data-pen-color="#0284c7" class="w-5 h-5 rounded-full bg-sky-600"></button>
+                <button type="button" data-pen-color="#0f172a" class="w-5 h-5 rounded-full bg-slate-900"></button>
+                <button type="button" id="adminDrawClearBtn" class="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-[11px] font-bold bg-white dark:bg-slate-800">مسح</button>
+              </div>
+            </div>
+            <div class="w-full h-40 rounded-xl overflow-hidden bg-white border border-slate-200 dark:border-slate-700">
+              <canvas id="adminDrawCanvas" class="w-full h-full cursor-crosshair"></canvas>
+            </div>
+          </div>
+
           <div class="flex items-center justify-between">
             <label class="inline-flex items-center gap-2 text-xs font-bold cursor-pointer">
               <input id="fPublished" type="checkbox" checked class="w-4 h-4 accent-brand-600 rounded" />
@@ -1273,6 +1310,10 @@
       });
       if (route === 'account') renderAccountView();
       if (route === 'learn') {
+        if (state.account && state.account.students && state.account.students[state.activeStudentIdx]) {
+          const st = state.account.students[state.activeStudentIdx];
+          if (state.activeStage === 'all') state.activeStage = st.assigned_app_level;
+        }
         populateFilterOptions();
         setStagePill(state.activeStage);
       }
@@ -1380,11 +1421,14 @@
       const grade = document.getElementById('filterGrade').value;
       const q = document.getElementById('searchInput').value.trim().toLowerCase();
 
+      const activeSt = (state.account && state.account.students) ? state.account.students[state.activeStudentIdx] : null;
       const filtered = lessonsData.filter(l => {
         if (Number(l.is_published) !== 1) return false;
         if (stage === 'saved') {
           if (!state.progress.bookmarks.includes(l.id)) return false;
         } else if (stage !== 'all' && l.app_level !== stage) {
+          return false;
+        } else if (activeSt && stage === 'all' && l.app_level !== activeSt.assigned_app_level) {
           return false;
         }
         if (subject !== 'all' && l.subject !== subject) return false;
@@ -1468,6 +1512,27 @@
       document.getElementById('rGradeBadge').textContent = lesson.stream ? `${lesson.grade} (${lesson.stream})` : lesson.grade;
       document.getElementById('rWeekBadge').textContent = lesson.week_label || '';
       document.getElementById('rTitle').textContent = state.lang === 'fr' && lesson.title_fr ? lesson.title_fr : lesson.title;
+      const ytId = extractYoutubeId(lesson.youtube_url || '');
+      const vBox = document.getElementById('rVideoBox');
+      const vFrame = document.getElementById('rVideoFrame');
+      if (ytId) {
+        vFrame.src = `https://www.youtube-nocookie.com/embed/${ytId}`;
+        vBox.classList.remove('hidden');
+      } else {
+        vFrame.src = '';
+        vBox.classList.add('hidden');
+      }
+
+      const dBox = document.getElementById('rDrawingBox');
+      const dImg = document.getElementById('rDrawingImg');
+      if (lesson.drawing_data && lesson.drawing_data.trim()) {
+        dImg.src = lesson.drawing_data.trim();
+        dBox.classList.remove('hidden');
+      } else {
+        dImg.src = '';
+        dBox.classList.add('hidden');
+      }
+
       document.getElementById('rHtmlBody').innerHTML = state.lang === 'fr' && lesson.html_body_fr ? lesson.html_body_fr : lesson.html_body;
       document.getElementById('rHtmlBody').style.fontSize = `${state.fontSize}px`;
       updateLessonActionButtons(id);
@@ -1770,6 +1835,59 @@
       showToast(next === 1 ? 'تم نشر الدرس فوراً' : 'تم إخفاء الدرس');
     }
 
+    function extractYoutubeId(url) {
+      if (!url) return '';
+      const m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : '';
+    }
+
+    let adminPenColor = '#059669';
+    let adminHasDrawn = false;
+    function setupAdminDrawingPad() {
+      const canvas = document.getElementById('adminDrawCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let drawing = false;
+      const resize = () => {
+        const r = canvas.parentElement.getBoundingClientRect();
+        canvas.width = Math.max(260, Math.floor(r.width));
+        canvas.height = Math.max(150, Math.floor(r.height));
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      };
+      resize();
+      const pos = (e) => {
+        const r = canvas.getBoundingClientRect();
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        const cy = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: cx - r.left, y: cy - r.top };
+      };
+      const start = (e) => { drawing = true; adminHasDrawn = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
+      const move = (e) => {
+        if (!drawing) return;
+        e.preventDefault();
+        const p = pos(e);
+        ctx.strokeStyle = adminPenColor; ctx.lineWidth = 3.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.lineTo(p.x, p.y); ctx.stroke();
+      };
+      const end = () => { drawing = false; };
+      canvas.addEventListener('mousedown', start);
+      canvas.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', end);
+      canvas.addEventListener('touchstart', start, { passive: true });
+      canvas.addEventListener('touchmove', move, { passive: false });
+      window.addEventListener('touchend', end);
+
+      document.querySelectorAll('[data-pen-color]').forEach(b => {
+        b.addEventListener('click', () => { adminPenColor = b.getAttribute('data-pen-color'); });
+      });
+      document.getElementById('adminDrawClearBtn').addEventListener('click', () => {
+        adminHasDrawn = false;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      });
+    }
+
     function startEditLesson(id) {
       const l = lessonsData.find(x => x.id === id);
       if (!l) return;
@@ -1785,7 +1903,10 @@
       document.getElementById('fTitleFr').value = l.title_fr || '';
       document.getElementById('fHtml').value = l.html_body;
       document.getElementById('fHtmlFr').value = l.html_body_fr || '';
+      document.getElementById('fYoutubeUrl').value = l.youtube_url || '';
+      document.getElementById('fDrawingUrl').value = (l.drawing_data && !l.drawing_data.startsWith('data:')) ? l.drawing_data : '';
       document.getElementById('fPublished').checked = Number(l.is_published) === 1;
+      setTimeout(setupAdminDrawingPad, 50);
     }
 
     async function deleteLesson(id) {
@@ -2144,9 +2265,11 @@
       document.getElementById('adminNewLessonBtn').addEventListener('click', () => {
         const form = document.getElementById('adminLessonForm');
         form.reset();
+        adminHasDrawn = false;
         document.getElementById('editLessonId').value = '';
         document.getElementById('formHeading').textContent = 'إضافة درس جديد';
         form.classList.remove('hidden');
+        setTimeout(setupAdminDrawingPad, 50);
       });
       document.getElementById('cancelFormBtn').addEventListener('click', () => {
         document.getElementById('adminLessonForm').classList.add('hidden');
@@ -2165,6 +2288,8 @@
           badge_char: 'ك',
           html_body: document.getElementById('fHtml').value,
           html_body_fr: document.getElementById('fHtmlFr').value,
+          youtube_url: document.getElementById('fYoutubeUrl').value.trim(),
+          drawing_data: document.getElementById('fDrawingUrl').value.trim() || (adminHasDrawn ? document.getElementById('adminDrawCanvas').toDataURL('image/png') : ''),
           interactive_json: '{"mode":"trace","guideChar":"ك"}',
           is_published: document.getElementById('fPublished').checked ? 1 : 0
         };
