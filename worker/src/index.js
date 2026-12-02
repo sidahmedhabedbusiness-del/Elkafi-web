@@ -416,6 +416,37 @@ export default {
           return json({ ok: true, deleted: id });
         }
 
+        // List parent accounts and their students
+        if (path === "/api/admin/users" && request.method === "GET") {
+          const { results: parents } = await env.DB.prepare(
+            "SELECT id, parent_name, phone, created_at FROM parent_accounts ORDER BY id DESC LIMIT 200"
+          ).all();
+          const { results: students } = await env.DB.prepare(
+            "SELECT * FROM students ORDER BY id ASC"
+          ).all();
+          const users = parents.map(p => ({
+            ...p,
+            students: students.filter(st => st.parent_id === p.id)
+          }));
+          return json({ ok: true, users });
+        }
+
+        // Delete parent account
+        const userDelMatch = path.match(/^\/api\/admin\/users\/(\d+)$/);
+        if (userDelMatch && request.method === "DELETE") {
+          const id = Number(userDelMatch[1]);
+          await env.DB.prepare("DELETE FROM parent_accounts WHERE id = ?").bind(id).run();
+          return json({ ok: true, deleted: id });
+        }
+
+        // Delete/resolve deletion request
+        const delReqMatch = path.match(/^\/api\/admin\/deletion-requests\/(\d+)$/);
+        if (delReqMatch && request.method === "DELETE") {
+          const id = Number(delReqMatch[1]);
+          await env.DB.prepare("DELETE FROM deletion_requests WHERE id = ?").bind(id).run();
+          return json({ ok: true, deleted: id });
+        }
+
         // List deletion requests
         if (path === "/api/admin/deletion-requests" && request.method === "GET") {
           const { results } = await env.DB.prepare(
