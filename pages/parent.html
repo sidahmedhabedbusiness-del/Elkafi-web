@@ -190,7 +190,7 @@
   <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-xs font-bold shadow-lg"></div>
 
   <script>
-    const DEFAULT_API_URL = 'https://elkafi-web.jmali.workers.dev';
+    const DEFAULT_API_URL = 'https://api.elkafi.app';
     const safeStorage = {
       get(k, fb = null) { try { return localStorage.getItem(k) ?? fb; } catch { return fb; } },
       set(k, v) { try { localStorage.setItem(k, v); } catch {} },
